@@ -200,9 +200,12 @@ console.log("Products loaded on homepage:", products.length);
                 </div>
                 <h3 className="mt-4 font-serif text-lg">{product.name}</h3>
                 <p className="mt-2 text-sm text-[#a88b5b]">{product.price}</p>
-                <button className="mt-4 w-full border border-[#c9b99e] py-3 text-[10px] tracking-[0.18em] transition hover:bg-[#a88b5b] hover:text-white">
+                <a
+                  href={`/products/${product.id}`}
+                  className="mt-4 flex w-full items-center justify-center border border-[#c9b99e] py-3 text-[10px] tracking-[0.18em] transition hover:bg-[#a88b5b] hover:text-white"
+                >
                   VIEW DETAILS
-                </button>
+                </a>
               </article>
             ))}
           </div>
