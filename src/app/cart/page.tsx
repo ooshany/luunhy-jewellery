@@ -149,12 +149,12 @@ export default function CartPage() {
                 </p>
               </div>
 
-              <button
-                disabled
-                className="mt-8 w-full bg-[#30271f] px-6 py-4 text-xs tracking-widest text-white opacity-60"
-              >
-                CHECKOUT – COMING NEXT
-              </button>
+              <Link
+                href="/checkout"
+                className="mt-8 block w-full bg-[#30271f] px-6 py-4 text-center text-xs tracking-widest text-white hover:bg-[#a88b5b]"
+                >
+                PROCEED TO CHECKOUT
+                </Link>
             </aside>
 
           </div>
