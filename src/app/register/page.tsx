@@ -17,6 +17,7 @@ export default function RegisterPage() {
     setErrorMessage("");
     setLoading(true);
 
+    const form = event.currentTarget;
     const formData = new FormData(event.currentTarget);
 
     const fullName = String(formData.get("full_name") || "").trim();
@@ -64,7 +65,7 @@ export default function RegisterPage() {
       setMessage(
         "Your account has been created. Please check your email for the confirmation link before logging in."
       );
-      event.currentTarget.reset();
+      form.reset();
     } catch (error) {
       setErrorMessage(
         error instanceof Error

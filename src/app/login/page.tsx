@@ -7,15 +7,17 @@ import { createClient } from "../../../utils/supabase/client";
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setErrorMessage("");
+    setSuccessMessage("");
     setLoading(true);
 
     const formData = new FormData(event.currentTarget);
-
     const email = String(formData.get("email") || "").trim();
     const password = String(formData.get("password") || "");
 
@@ -27,19 +29,54 @@ export default function LoginPage() {
         password,
       });
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
       window.location.href = "/account";
     } catch (error) {
       setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Unable to sign in. Please try again."
+        error instanceof Error ? error.message : "Unable to sign in."
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    const emailInput = document.querySelector<HTMLInputElement>(
+      'input[name="email"]'
+    );
+    const email = emailInput?.value.trim() || "";
+
+    setErrorMessage("");
+    setSuccessMessage("");
+
+    if (!email) {
+      setErrorMessage("Please enter your email address first.");
+      return;
+    }
+
+    setResetLoading(true);
+
+    try {
+      const supabase = createClient();
+
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+
+      if (error) throw error;
+
+      setSuccessMessage(
+        "If an account exists with this email, a password reset link will be sent. Please check your inbox."
+      );
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to send the password reset email."
+      );
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -91,9 +128,26 @@ export default function LoginPage() {
               />
             </label>
 
+            <div className="text-right">
+              <button
+                type="button"
+                onClick={handleForgotPassword}
+                disabled={resetLoading}
+                className="text-xs text-[#a88b5b] hover:underline disabled:opacity-60"
+              >
+                {resetLoading ? "SENDING LINK..." : "Forgot Password?"}
+              </button>
+            </div>
+
             {errorMessage && (
               <p className="border border-red-200 bg-red-50 p-3 text-sm text-red-700">
                 {errorMessage}
+              </p>
+            )}
+
+            {successMessage && (
+              <p className="border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+                {successMessage}
               </p>
             )}
 
