@@ -19,7 +19,6 @@ export default function CheckoutPage() {
   );
 
 
-
 const handlePlaceOrder = async (event: FormEvent<HTMLFormElement>) => {
   event.preventDefault();
   setErrorMessage("");
@@ -31,15 +30,14 @@ const handlePlaceOrder = async (event: FormEvent<HTMLFormElement>) => {
     return;
   }
 
-  // Open a new tab immediately so the browser allows WhatsApp to open
-  const whatsappWindow = window.open("about:blank", "_blank");
-
-  if (!whatsappWindow) {
-    setErrorMessage("Please allow pop-ups for this website and try again.");
-    return;
-  }
-
   const formData = new FormData(event.currentTarget);
+
+    const whatsappTab = window.open("about:blank", "_blank");
+
+    if (!whatsappTab) {
+    setErrorMessage("Please allow pop-ups to continue to WhatsApp.");
+    return;
+    }
 
   const orderData = {
     customer_name: String(formData.get("customer_name") || ""),
@@ -109,19 +107,18 @@ Thank you!
     clearCart();
 
     // Open WhatsApp in the new tab
-    whatsappWindow.location.href = whatsappURL;
+    whatsappTab.location.href = whatsappURL;
 
-    // Return the original website tab to the homepage
+    // Redirect the original Luunhy tab to homepage
     window.location.href = "/";
-  } catch (error) {
-    whatsappWindow.close();
 
+  } catch (error) {
+    whatsappTab.close();
     setErrorMessage(
       error instanceof Error
         ? error.message
         : "Something went wrong. Please try again."
     );
-
     setLoading(false);
   }
 };

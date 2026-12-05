@@ -27,6 +27,15 @@ const productTags: Record<string, string> = {
 export default async function Home() {
   const supabase = await createClient();
 
+    const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const customerName =
+    (user?.user_metadata?.full_name as string | undefined)?.trim() ||
+    user?.email?.split("@")[0] ||
+    "My Account";
+
   const { data: categoryData, error } = await supabase
     .from("categories")
     .select("id, name, description")
@@ -98,12 +107,21 @@ console.log("Products loaded on homepage:", products.length);
           <div className="flex items-center gap-5 text-sm">
     <a href="#shop" aria-label="Search">⌕</a>
 
-    <Link
-      href="/login"
-      className="tracking-widest hover:text-[#a88b5b]"
-    >
-      LOGIN
-    </Link>
+    {user ? (
+  <Link
+    href="/account"
+    className="tracking-widest hover:text-[#a88b5b]"
+  >
+    {customerName.toUpperCase()}
+  </Link>
+) : (
+  <Link
+    href="/login"
+    className="tracking-widest hover:text-[#a88b5b]"
+  >
+    LOGIN
+  </Link>
+)}
 
     <CartIcon />
   </div>
