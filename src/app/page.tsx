@@ -1,6 +1,7 @@
 
 import { createClient } from "../../utils/supabase/server";
 import CartIcon from "../components/CartIcon";
+import Link from "next/link";
 
 const categoryImages: Record<string, string> = {
   Rings:
@@ -94,11 +95,18 @@ console.log("Products loaded on homepage:", products.length);
             <a href="#contact" className="hover:text-[#a88b5b]">CONTACT</a>
           </div>
 
-          <div className="flex items-center gap-5 text-xl">
-            <a href="#shop" aria-label="Search">⌕</a>
-            <a href="#contact" aria-label="Account">♙</a>
-            <CartIcon />
-          </div>
+          <div className="flex items-center gap-5 text-sm">
+    <a href="#shop" aria-label="Search">⌕</a>
+
+    <Link
+      href="/login"
+      className="tracking-widest hover:text-[#a88b5b]"
+    >
+      LOGIN
+    </Link>
+
+    <CartIcon />
+  </div>
         </nav>
       </header>
 
