@@ -2,6 +2,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
+export const runtime = "nodejs";
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+);
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -13,11 +20,10 @@ export async function POST(request: NextRequest) {
       delivery_address,
       city,
       postal_code,
-      payment_method,
       items,
     } = body;
 
-    // Validate required customer details.
+    // Validate customer details
     if (
       !customer_name?.trim() ||
       !email?.trim() ||
@@ -26,74 +32,42 @@ export async function POST(request: NextRequest) {
       !city?.trim()
     ) {
       return NextResponse.json(
-        { success: false, message: "Please complete all required fields." },
+        { error: "Please complete all required customer and delivery details." },
         { status: 400 }
       );
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    // Validate cart items
+    if (!Array.isArray(items) || items.length === 0) {
       return NextResponse.json(
-        { success: false, message: "Please enter a valid email address." },
+        { error: "Your cart is empty." },
         { status: 400 }
       );
     }
 
-    if (!["COD", "Card"].includes(payment_method)) {
-      return NextResponse.json(
-        { success: false, message: "Invalid payment method." },
-        { status: 400 }
-      );
-    }
+    const validItems = items.map((item) => ({
+      id: item.id,
+      quantity: Number(item.quantity),
+    }));
 
-    if (
-      !Array.isArray(items) ||
-      items.length === 0 ||
-      items.length > 50
-    ) {
-      return NextResponse.json(
-        { success: false, message: "Your shopping cart is empty or invalid." },
-        { status: 400 }
-      );
-    }
-
-    // Validate product IDs and quantities.
-    
-    const validItems = items.every(
-    (item: { id?: string; quantity?: number }) => {
-        return (
-        typeof item.id === "string" &&
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.id) &&
-        typeof item.quantity === "number" &&
-        Number.isInteger(item.quantity) &&
-        item.quantity > 0 &&
-        item.quantity <= 100
-        );
-    }
+    const invalidItem = validItems.some(
+      (item) =>
+        typeof item.id !== "string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.id) ||
+        !Number.isSafeInteger(item.quantity) ||
+        item.quantity < 1
     );
 
-
-    if (!validItems) {
+    if (invalidItem) {
       return NextResponse.json(
-        { success: false, message: "Invalid products or quantities." },
+        { error: "Invalid product or quantity in your cart." },
         { status: 400 }
       );
     }
 
-    // Create a server-side Supabase client.
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
-      {
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false,
-        },
-      }
-    );
-
-    // Create the order through the secure database function.
+    // Create purchase request in Supabase
     const { data, error } = await supabase.rpc(
-      "create_customer_order",
+      "create_purchase_request",
       {
         p_customer_name: customer_name.trim(),
         p_email: email.trim(),
@@ -101,58 +75,31 @@ export async function POST(request: NextRequest) {
         p_delivery_address: delivery_address.trim(),
         p_city: city.trim(),
         p_postal_code: postal_code?.trim() || null,
-        p_payment_method: payment_method,
-        p_items: items.map(
-          (item: { id: string; quantity: number }) => ({
-            id: item.id,
-            quantity: item.quantity,
-          })
-        ),
+        p_items: validItems,
       }
     );
 
     if (error) {
-      console.error("Order creation error:", error.message);
+      console.error("Purchase request error:", error.message);
 
       return NextResponse.json(
-        {
-          success: false,
-          message: error.message.includes("Insufficient stock")
-            ? error.message
-            : "Unable to place your order. Please check your details and try again.",
-        },
-        { status: 400 }
-      );
-    }
-
-    const order = data?.[0];
-
-    if (!order) {
-      return NextResponse.json(
-        { success: false, message: "Order could not be created." },
+        { error: "Unable to submit your purchase request. Please try again." },
         { status: 500 }
       );
     }
 
     return NextResponse.json(
       {
-        success: true,
-        message: "Your order has been placed successfully!",
-        order: {
-          id: order.order_id,
-          order_number: order.order_number,
-          subtotal: order.subtotal,
-          delivery_fee: order.delivery_fee,
-          total: order.total,
-        },
+        message: "Your purchase request was submitted successfully.",
+        order: data,
       },
       { status: 201 }
     );
   } catch (error) {
-    console.error("Order API error:", error);
+    console.error("Orders API error:", error);
 
     return NextResponse.json(
-      { success: false, message: "An unexpected error occurred." },
+      { error: "An unexpected error occurred. Please try again." },
       { status: 500 }
     );
   }

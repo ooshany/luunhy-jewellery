@@ -5,135 +5,127 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useCart } from "../../context/CartContext";
 
-type OrderConfirmation = {
-  order_number: string;
-  total: number;
-};
 
 export default function CheckoutPage() {
   const { cartItems, clearCart } = useCart();
 
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const [successOrder, setSuccessOrder] =
-    useState<OrderConfirmation | null>(null);
+
 
   const subtotal = cartItems.reduce(
     (total, item) => total + item.price * item.quantity,
     0
   );
 
-  const handlePlaceOrder = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setErrorMessage("");
 
-    const form = event.currentTarget;
-    const formData = new FormData(form);
 
-    const orderData = {
-      customer_name: String(formData.get("customer_name") || ""),
-      email: String(formData.get("email") || ""),
-      phone: String(formData.get("phone") || ""),
-      delivery_address: String(formData.get("delivery_address") || ""),
-      city: String(formData.get("city") || ""),
-      postal_code: String(formData.get("postal_code") || ""),
-      payment_method: String(formData.get("payment_method") || "COD"),
-      items: cartItems.map((item) => ({
-        id: item.id,
-        quantity: item.quantity,
-      })),
-    };
+const handlePlaceOrder = async (event: FormEvent<HTMLFormElement>) => {
+  event.preventDefault();
+  setErrorMessage("");
 
-    try {
-      setLoading(true);
+  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
 
-      const response = await fetch("/api/orders", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(orderData),
-      });
+  if (!whatsappNumber) {
+    setErrorMessage("WhatsApp number is not configured.");
+    return;
+  }
 
-      const result = await response.json();
+  // Open a new tab immediately so the browser allows WhatsApp to open
+  const whatsappWindow = window.open("about:blank", "_blank");
 
-      if (!response.ok || !result.success) {
-        throw new Error(
-          result.message || "Unable to place your order."
-        );
-      }
+  if (!whatsappWindow) {
+    setErrorMessage("Please allow pop-ups for this website and try again.");
+    return;
+  }
 
-      setSuccessOrder({
-        order_number: result.order.order_number,
-        total: Number(result.order.total),
-      });
+  const formData = new FormData(event.currentTarget);
 
-      clearCart();
-    } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Something went wrong. Please try again."
-      );
-    } finally {
-      setLoading(false);
-    }
+  const orderData = {
+    customer_name: String(formData.get("customer_name") || ""),
+    email: String(formData.get("email") || ""),
+    phone: String(formData.get("phone") || ""),
+    delivery_address: String(formData.get("delivery_address") || ""),
+    city: String(formData.get("city") || ""),
+    postal_code: String(formData.get("postal_code") || ""),
+    items: cartItems.map((item) => ({
+      id: item.id,
+      quantity: item.quantity,
+    })),
   };
 
-  // Successful order confirmation
-  if (successOrder) {
-    return (
-      <main className="min-h-screen bg-[#fcfaf6] px-6 py-24 text-center text-[#30271f]">
-        <div className="mx-auto max-w-xl">
-          <div className="mb-6 text-5xl text-[#a88b5b]">✓</div>
+  try {
+    setLoading(true);
 
-          <h1 className="font-serif text-4xl">
-            Thank You for Your Order!
-          </h1>
+    const response = await fetch("/api/orders", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(orderData),
+    });
 
-          <p className="mt-5 text-sm leading-7 text-[#796f64]">
-            Your order has been successfully placed with Luunhy Jewellery.
-          </p>
+    const result = await response.json();
 
-          <div className="mt-8 bg-[#f3eee6] p-8">
-            <p className="text-xs tracking-widest text-[#a88b5b]">
-              ORDER NUMBER
-            </p>
+    if (!response.ok || !result.order?.success) {
+      throw new Error(
+        result.error || "Unable to submit your purchase request."
+      );
+    }
 
-            <p className="mt-3 text-xl font-semibold">
-              {successOrder.order_number}
-            </p>
+    const order = result.order;
 
-            <p className="mt-5 text-sm">
-              Order Total: LKR{" "}
-              {successOrder.total.toLocaleString("en-LK")}
-            </p>
-          </div>
+    const whatsappMessage = `
+Hello Luunhy Jewellery!
 
-          <Link
-            href="/"
-            className="mt-8 inline-block bg-[#30271f] px-10 py-4 text-xs tracking-widest text-white hover:bg-[#a88b5b]"
-          >
-            CONTINUE SHOPPING
-          </Link>
-        </div>
-      </main>
+I would like to complete my purchase.
+
+Order Number: ${order.order_number}
+Customer Name: ${orderData.customer_name}
+Phone: ${orderData.phone}
+
+Delivery Address:
+${orderData.delivery_address}, ${orderData.city}
+${orderData.postal_code}
+
+Ordered Items:
+${cartItems
+  .map((item) => `${item.name} x ${item.quantity}`)
+  .join("\n")}
+
+Total: LKR ${Number(order.total).toLocaleString("en-LK")}
+
+Please share your bank account details so I can make the payment.
+
+Thank you!
+    `.trim();
+
+    const cleanNumber = whatsappNumber.replace(/\D/g, "");
+
+    const whatsappURL = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(
+      whatsappMessage
+    )}`;
+
+    clearCart();
+
+    // Open WhatsApp in the new tab
+    whatsappWindow.location.href = whatsappURL;
+
+    // Return the original website tab to the homepage
+    window.location.href = "/";
+  } catch (error) {
+    whatsappWindow.close();
+
+    setErrorMessage(
+      error instanceof Error
+        ? error.message
+        : "Something went wrong. Please try again."
     );
-  }
 
-  if (cartItems.length === 0) {
-    return (
-      <main className="min-h-screen bg-[#fcfaf6] px-6 py-24 text-center">
-        <h1 className="font-serif text-3xl">Your cart is empty</h1>
-        <Link
-          href="/#shop"
-          className="mt-8 inline-block bg-[#30271f] px-8 py-4 text-xs tracking-widest text-white"
-        >
-          EXPLORE COLLECTION
-        </Link>
-      </main>
-    );
+    setLoading(false);
   }
+};
+
 
   return (
     <main className="min-h-screen bg-[#fcfaf6] px-6 py-16 text-[#30271f] md:px-16">
@@ -145,9 +137,13 @@ export default function CheckoutPage() {
           ← BACK TO SHOPPING BAG
         </Link>
 
-        <h1 className="mt-8 font-serif text-4xl">Checkout</h1>
+        <h1 className="mt-8 font-serif text-4xl">
+          Checkout
+        </h1>
+
         <p className="mt-3 text-sm text-[#796f64]">
-          Complete your delivery and payment details.
+          Submit your purchase request and continue to
+          WhatsApp for bank transfer details.
         </p>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-3">
@@ -240,28 +236,26 @@ export default function CheckoutPage() {
 
             <section>
               <h2 className="mb-6 font-serif text-2xl">
-                Payment Method
+                Payment Process
               </h2>
 
-              <div className="space-y-4">
-                <label className="flex items-center gap-3 border border-[#d9cfbd] p-4 text-sm">
-                  <input
-                    type="radio"
-                    name="payment_method"
-                    value="COD"
-                    defaultChecked
-                  />
-                  Cash on Delivery
-                </label>
+              <div className="border border-[#d9cfbd] bg-[#f3eee6] p-5">
+                <p className="font-medium">
+                  Bank Transfer via WhatsApp
+                </p>
 
-                <label className="flex items-center gap-3 border border-[#d9cfbd] p-4 text-sm">
-                  <input
-                    type="radio"
-                    name="payment_method"
-                    value="Card"
-                  />
-                  Card Payment
-                </label>
+                <p className="mt-3 text-sm leading-7 text-[#796f64]">
+                  After submitting your purchase request,
+                  you will be redirected to our WhatsApp
+                  account. We will share our bank account
+                  details. You can then make the bank
+                  transfer and send us your payment receipt.
+                </p>
+
+                <p className="mt-3 text-sm font-medium">
+                  Your order will be confirmed after
+                  payment verification.
+                </p>
               </div>
             </section>
 
@@ -271,17 +265,29 @@ export default function CheckoutPage() {
               </div>
             )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-[#30271f] px-8 py-4 text-xs tracking-widest text-white transition hover:bg-[#a88b5b] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {loading ? "PLACING YOUR ORDER..." : "PLACE ORDER"}
-            </button>
+            
+<button
+  type="submit"
+  disabled={loading}
+  className="flex w-full items-center justify-center gap-3 bg-[#30271f] px-8 py-4 text-xs tracking-widest text-white transition hover:bg-[#a88b5b] disabled:cursor-not-allowed disabled:opacity-60"
+>
+  {loading ? (
+    "REDIRECTING TO WHATSAPP..."
+  ) : (
+    <>
+      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#25D366] text-lg">
+        ☎
+      </span>
+      SUBMIT REQUEST VIA WHATSAPP
+    </>
+  )}
+</button>
           </form>
 
           <aside className="h-fit bg-[#f3eee6] p-7">
-            <h2 className="font-serif text-2xl">Your Order</h2>
+            <h2 className="font-serif text-2xl">
+              Your Order
+            </h2>
 
             <div className="mt-6 space-y-5">
               {cartItems.map((item) => (
@@ -292,8 +298,12 @@ export default function CheckoutPage() {
                   <span>
                     {item.name} × {item.quantity}
                   </span>
+
                   <span className="whitespace-nowrap">
-                    LKR {(item.price * item.quantity).toLocaleString("en-LK")}
+                    LKR{" "}
+                    {(item.price * item.quantity).toLocaleString(
+                      "en-LK"
+                    )}
                   </span>
                 </div>
               ))}
@@ -301,7 +311,8 @@ export default function CheckoutPage() {
 
             <div className="mt-6 border-t border-[#d9cfbd] pt-5">
               <div className="flex justify-between font-semibold">
-                <span>Total</span>
+                <span>Subtotal</span>
+
                 <span>
                   LKR {subtotal.toLocaleString("en-LK")}
                 </span>
