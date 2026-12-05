@@ -1,16 +1,125 @@
 
 "use client";
 
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useCart } from "../../context/CartContext";
 
+type OrderConfirmation = {
+  order_number: string;
+  total: number;
+};
+
 export default function CheckoutPage() {
-  const { cartItems } = useCart();
+  const { cartItems, clearCart } = useCart();
+
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successOrder, setSuccessOrder] =
+    useState<OrderConfirmation | null>(null);
 
   const subtotal = cartItems.reduce(
     (total, item) => total + item.price * item.quantity,
     0
   );
+
+  const handlePlaceOrder = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setErrorMessage("");
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+
+    const orderData = {
+      customer_name: String(formData.get("customer_name") || ""),
+      email: String(formData.get("email") || ""),
+      phone: String(formData.get("phone") || ""),
+      delivery_address: String(formData.get("delivery_address") || ""),
+      city: String(formData.get("city") || ""),
+      postal_code: String(formData.get("postal_code") || ""),
+      payment_method: String(formData.get("payment_method") || "COD"),
+      items: cartItems.map((item) => ({
+        id: item.id,
+        quantity: item.quantity,
+      })),
+    };
+
+    try {
+      setLoading(true);
+
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(orderData),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Unable to place your order."
+        );
+      }
+
+      setSuccessOrder({
+        order_number: result.order.order_number,
+        total: Number(result.order.total),
+      });
+
+      clearCart();
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Successful order confirmation
+  if (successOrder) {
+    return (
+      <main className="min-h-screen bg-[#fcfaf6] px-6 py-24 text-center text-[#30271f]">
+        <div className="mx-auto max-w-xl">
+          <div className="mb-6 text-5xl text-[#a88b5b]">✓</div>
+
+          <h1 className="font-serif text-4xl">
+            Thank You for Your Order!
+          </h1>
+
+          <p className="mt-5 text-sm leading-7 text-[#796f64]">
+            Your order has been successfully placed with Luunhy Jewellery.
+          </p>
+
+          <div className="mt-8 bg-[#f3eee6] p-8">
+            <p className="text-xs tracking-widest text-[#a88b5b]">
+              ORDER NUMBER
+            </p>
+
+            <p className="mt-3 text-xl font-semibold">
+              {successOrder.order_number}
+            </p>
+
+            <p className="mt-5 text-sm">
+              Order Total: LKR{" "}
+              {successOrder.total.toLocaleString("en-LK")}
+            </p>
+          </div>
+
+          <Link
+            href="/"
+            className="mt-8 inline-block bg-[#30271f] px-10 py-4 text-xs tracking-widest text-white hover:bg-[#a88b5b]"
+          >
+            CONTINUE SHOPPING
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   if (cartItems.length === 0) {
     return (
@@ -42,7 +151,10 @@ export default function CheckoutPage() {
         </p>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-3">
-          <form className="space-y-8 lg:col-span-2">
+          <form
+            onSubmit={handlePlaceOrder}
+            className="space-y-8 lg:col-span-2"
+          >
             <section>
               <h2 className="mb-6 font-serif text-2xl">
                 Contact Information
@@ -153,17 +265,18 @@ export default function CheckoutPage() {
               </div>
             </section>
 
-            <p className="text-xs leading-6 text-[#796f64]">
-              Your order will be submitted after the secure order
-              placement process is connected.
-            </p>
+            {errorMessage && (
+              <div className="border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+                {errorMessage}
+              </div>
+            )}
 
             <button
-              type="button"
-              disabled
-              className="w-full bg-[#30271f] px-8 py-4 text-xs tracking-widest text-white opacity-60"
+              type="submit"
+              disabled={loading}
+              className="w-full bg-[#30271f] px-8 py-4 text-xs tracking-widest text-white transition hover:bg-[#a88b5b] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              PLACE ORDER – COMING NEXT
+              {loading ? "PLACING YOUR ORDER..." : "PLACE ORDER"}
             </button>
           </form>
 
@@ -193,6 +306,7 @@ export default function CheckoutPage() {
                   LKR {subtotal.toLocaleString("en-LK")}
                 </span>
               </div>
+
               <p className="mt-2 text-xs text-[#796f64]">
                 Delivery charges are not included.
               </p>
