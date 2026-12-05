@@ -53,6 +53,44 @@ export default function AdminPage() {
     }
   }
 
+
+async function verifyPayment(orderId: string) {
+  const confirmed = window.confirm(
+    "Have you checked the bank transfer receipt and confirmed the payment?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const response = await fetch(`/api/admin/orders/${orderId}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        action: "verify_payment",
+      }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Payment verification failed.");
+    }
+
+    window.alert("Payment verified successfully!");
+
+    await loadOrders();
+  } catch (error) {
+    window.alert(
+      error instanceof Error
+        ? error.message
+        : "Something went wrong."
+    );
+  }
+}
+
+
   useEffect(() => {
     loadOrders();
   }, []);
@@ -230,11 +268,24 @@ export default function AdminPage() {
                           {formatPrice(order.total)}
                         </td>
 
-                        <td className="p-5">
-                          <span className="inline-block bg-[#f3eee6] px-3 py-2 text-xs">
-                            {order.payment_status}
-                          </span>
-                        </td>
+                        
+<td className="p-5">
+  <div className="flex flex-col items-start gap-2">
+    <span className="inline-block bg-[#f3eee6] px-3 py-2 text-xs">
+      {order.payment_status}
+    </span>
+
+    {order.payment_status.toLowerCase() === "pending" && (
+      <button
+        onClick={() => verifyPayment(order.id)}
+        className="bg-[#30271f] px-3 py-2 text-xs tracking-wider text-white hover:bg-[#a88b5b]"
+      >
+        VERIFY PAYMENT
+      </button>
+    )}
+  </div>
+</td>
+
 
                         <td className="p-5">
                           <span className="inline-block bg-[#f3eee6] px-3 py-2 text-xs">
