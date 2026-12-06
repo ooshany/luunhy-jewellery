@@ -220,9 +220,16 @@ export async function POST(request: NextRequest) {
       },
       { status: 201 }
     );
-  } catch {
+    } catch (error) {
+    console.error("Admin products API error:", error);
+
     return NextResponse.json(
-      { error: "Unable to create product." },
+      {
+        error:
+          error instanceof Error
+            ? error.message
+            : "Unable to create product.",
+      },
       { status: 500 }
     );
   }

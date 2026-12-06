@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useCart } from "../../../context/CartContext";
 
 type ProductDetailsProps = {
@@ -24,10 +25,13 @@ type ProductDetailsProps = {
 export function ProductDetailsClient({
   product,
 }: ProductDetailsProps) {
-  const { addToCart } = useCart();
+  const { addToCart, buyNow } = useCart();
+  const router = useRouter();
+
   const [added, setAdded] = useState(false);
 
   const images = product.product_images ?? [];
+
   const isInStock =
     product.is_available && product.stock_quantity > 0;
 
@@ -42,85 +46,113 @@ export function ProductDetailsClient({
     setAdded(true);
   };
 
-  return (
-    <main className="min-h-screen bg-[#f7f3ed] px-6 py-16 md:px-16">
-      <div className="mx-auto max-w-6xl">
+  const handleBuyNow = () => {
+    if (!isInStock) return;
 
+    buyNow({
+      id: product.id,
+      name: product.name,
+      price: Number(product.price),
+      image: images[0]?.image_url ?? "",
+    });
+
+    router.push("/checkout");
+  };
+
+  return (
+    <main className="min-h-screen bg-[#260b13] px-6 py-10 font-[var(--font-manrope)] text-white md:px-16 md:py-14">
+      <div className="mx-auto max-w-6xl">
         <a
           href="/#shop"
-          className="mb-10 inline-block text-sm tracking-widest text-[#9a8050] hover:underline"
+          className="mb-10 inline-block text-sm tracking-widest text-[#d6a0a5] transition hover:text-white"
         >
           ← BACK TO SHOP
         </a>
 
-        <div className="grid gap-12 md:grid-cols-2">
-
+        <div className="grid items-center gap-12 md:grid-cols-2">
           <div>
             {images.length > 0 ? (
               <img
                 src={images[0].image_url}
                 alt={product.name}
-                className="w-full aspect-square object-cover"
+                className="aspect-square w-full object-cover"
               />
             ) : (
-              <div className="flex aspect-square items-center justify-center bg-[#eee7dc]">
+              <div className="flex aspect-square items-center justify-center bg-[#401522] text-sm text-[#e5c7ca]">
                 No product image available
               </div>
             )}
           </div>
 
           <div className="flex flex-col justify-center">
-            <p className="mb-4 text-xs tracking-[0.3em] text-[#a38b5c]">
+            <p className="mb-4 text-xs tracking-[0.3em] text-[#d6a0a5]">
               LUUNHY JEWELLERY
             </p>
 
-            <h1 className="mb-5 font-serif text-4xl text-[#29251f]">
+            <h1 className="mb-5 text-4xl font-light tracking-wide md:text-5xl">
               {product.name}
             </h1>
 
-            <p className="mb-6 text-2xl text-[#a38b5c]">
+            <p className="mb-6 text-2xl font-light text-[#e0a2a8]">
               LKR {Number(product.price).toLocaleString("en-LK")}
             </p>
 
-            <p className="mb-8 leading-8 text-[#777066]">
+            <p className="mb-8 leading-8 text-[#e2cfd2]">
               {product.description ||
                 "A beautiful piece from Luunhy Jewellery."}
             </p>
 
-            <div className="mb-8 space-y-4 border-y border-[#d9cfbd] py-6 text-sm">
+            <div className="mb-8 space-y-4 border-y border-[#71404c] py-6 text-sm text-[#f4e9eb]">
               <p>
-                <span className="font-semibold">Material:</span>{" "}
+                <span className="font-semibold text-white">
+                  Material:
+                </span>{" "}
                 {product.material || "Not specified"}
               </p>
 
               <p>
-                <span className="font-semibold">Gemstone:</span>{" "}
+                <span className="font-semibold text-white">
+                  Gemstone:
+                </span>{" "}
                 {product.gemstone || "Not specified"}
               </p>
 
               <p>
-                <span className="font-semibold">Weight:</span>{" "}
+                <span className="font-semibold text-white">
+                  Weight:
+                </span>{" "}
                 {product.weight ?? "Not specified"}
               </p>
 
               <p>
-                <span className="font-semibold">Availability:</span>{" "}
+                <span className="font-semibold text-white">
+                  Availability:
+                </span>{" "}
                 {isInStock ? "In Stock" : "Currently Unavailable"}
               </p>
             </div>
 
-            <button
-              onClick={handleAddToCart}
-              disabled={!isInStock}
-              className="w-full bg-[#29251f] px-8 py-4 text-sm tracking-[0.2em] text-white transition hover:bg-[#a38b5c] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {!isInStock
-                ? "OUT OF STOCK"
-                : added
-                  ? "ADDED TO CART ✓"
-                  : "ADD TO CART"}
-            </button>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button
+                onClick={handleAddToCart}
+                disabled={!isInStock}
+                className="w-full bg-[#7b293d] px-4 py-4 text-xs font-semibold tracking-widest text-white transition hover:bg-[#a9475b] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {!isInStock
+                  ? "OUT OF STOCK"
+                  : added
+                    ? "ADDED TO CART ✓"
+                    : "ADD TO CART"}
+              </button>
 
+              <button
+                onClick={handleBuyNow}
+                disabled={!isInStock}
+                className="w-full border border-[#d6a0a5] bg-transparent px-4 py-4 text-xs font-semibold tracking-widest text-white transition hover:bg-[#d6a0a5] hover:text-[#260b13] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                BUY NOW
+              </button>
+            </div>
           </div>
         </div>
       </div>

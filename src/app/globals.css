@@ -2,8 +2,22 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fcfaf6;
-  --foreground: #30271f;
+  --background: #260b13;
+  --foreground: #ffffff;
+
+  --maroon: #260b13;
+  --maroon-light: #32131d;
+  --maroon-card: #3b1924;
+
+  --rose: #a9475b;
+  --rose-hover: #c16a7b;
+  --rose-light: #d6a0a5;
+
+  --border-color: #70404b;
+
+  --button-radius: 9999px;
+  --card-radius: 24px;
+  --input-radius: 14px;
 }
 
 * {
@@ -27,10 +41,98 @@ a {
 }
 
 button,
-input {
+input,
+textarea,
+select {
   font: inherit;
 }
 
 img {
   display: block;
+  max-width: 100%;
+}
+
+/* PRIMARY BUTTON */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 34px;
+  border: 1px solid var(--rose);
+  border-radius: var(--button-radius);
+  background: var(--rose);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+  background: var(--rose-hover);
+  border-color: var(--rose-hover);
+  transform: translateY(-2px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* OUTLINE BUTTON */
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 28px;
+  border: 1px solid var(--rose-light);
+  border-radius: var(--button-radius);
+  background: transparent;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  transition: all 0.3s ease;
+}
+
+.btn-outline:hover {
+  background: var(--rose);
+  border-color: var(--rose);
+}
+
+/* CARDS AND BOXES */
+.ui-card {
+  border: 1px solid var(--border-color);
+  border-radius: var(--card-radius);
+  background: var(--maroon-light);
+  overflow: hidden;
+}
+
+/* FORM FIELDS */
+.ui-input {
+  width: 100%;
+  padding: 14px 18px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--input-radius);
+  background: var(--maroon-light);
+  color: white;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+.ui-input::placeholder {
+  color: #b99da2;
+}
+
+.ui-input:focus {
+  border-color: var(--rose-light);
+}
+
+/* PRODUCT IMAGES */
+.ui-image {
+  width: 100%;
+  border-radius: var(--card-radius);
+  object-fit: cover;
 }

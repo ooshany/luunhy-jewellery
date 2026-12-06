@@ -6,7 +6,7 @@ import {
   useContext,
   useEffect,
   useState,
-  ReactNode,
+  type ReactNode,
 } from "react";
 
 export type CartItem = {
@@ -19,7 +19,9 @@ export type CartItem = {
 
 type CartContextType = {
   cartItems: CartItem[];
+  buyNowItem: CartItem | null;
   addToCart: (item: Omit<CartItem, "quantity">) => void;
+  buyNow: (item: Omit<CartItem, "quantity">) => void;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
@@ -29,6 +31,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [buyNowItem, setBuyNowItem] = useState<CartItem | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -52,6 +55,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [cartItems, loaded]);
 
   const addToCart = (item: Omit<CartItem, "quantity">) => {
+    setBuyNowItem(null);
+
     setCartItems((previous) => {
       const existing = previous.find((product) => product.id === item.id);
 
@@ -67,8 +72,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const buyNow = (item: Omit<CartItem, "quantity">) => {
+    setBuyNowItem({
+      ...item,
+      quantity: 1,
+    });
+  };
+
   const removeFromCart = (id: string) => {
-    setCartItems((previous) => previous.filter((item) => item.id !== id));
+    setCartItems((previous) =>
+      previous.filter((item) => item.id !== id)
+    );
   };
 
   const updateQuantity = (id: string, quantity: number) => {
@@ -83,13 +97,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clearCart = () => {
     setCartItems([]);
+    setBuyNowItem(null);
   };
 
   return (
     <CartContext.Provider
       value={{
         cartItems,
+        buyNowItem,
         addToCart,
+        buyNow,
         removeFromCart,
         updateQuantity,
         clearCart,
