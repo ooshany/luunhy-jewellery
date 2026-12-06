@@ -18,7 +18,7 @@ export default function CategoryCarousel({
   const cardRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // Detect the card closest to the centre
+ 
   useEffect(() => {
     const container = containerRef.current;
 
@@ -69,7 +69,7 @@ export default function CategoryCarousel({
     };
   }, [categories.length]);
 
-  // Navigate to the selected category card
+ 
   const scrollToCard = (index: number) => {
     cardRefs.current[index]?.scrollIntoView({
       behavior: "smooth",
@@ -138,7 +138,7 @@ export default function CategoryCarousel({
                     isActive ? "opacity-100" : "opacity-0"
                   }`}
                 >
-                  EXPLORE COLLECTION ↗
+                  EXPLORE COLLECTION 
                 </p>
 
               </div>

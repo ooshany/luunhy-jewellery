@@ -270,7 +270,7 @@ export function ProductDetailsClient({
                 disabled={!isInStock}
                 className="w-full rounded-full border border-[#d6a0a5] bg-transparent px-5 py-5 text-[10px] font-semibold tracking-[0.2em] text-[#f0cbd1] transition hover:-translate-y-0.5 hover:bg-[#d6a0a5] hover:text-[#260b13] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                BUY NOW ↗
+                BUY NOW 
               </button>
             </div>
 

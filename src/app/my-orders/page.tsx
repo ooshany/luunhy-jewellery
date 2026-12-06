@@ -99,8 +99,8 @@ export default function MyOrdersPage() {
     <main className="relative min-h-screen overflow-hidden bg-[#260b13] px-5 py-10 text-white sm:px-8 sm:py-14">
 
       {/* Background decoration */}
-      <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-[#fffff]/10 blur-[120px]" />
-      <div className="pointer-events-none absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-[#fffff]/10 blur-[120px]" />
+      <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-[#a9475b]/10 blur-[120px]" />
+      <div className="pointer-events-none absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-[#a9475b]/10 blur-[120px]" />
 
       <div className="relative z-10 mx-auto max-w-5xl">
 
@@ -182,7 +182,7 @@ export default function MyOrdersPage() {
               className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#a9475b] px-8 py-4 text-[10px] font-semibold tracking-[0.2em] transition hover:bg-[#c16a7b]"
             >
               EXPLORE COLLECTION
-              <span>↗</span>
+              <span></span>
             </Link>
           </div>
         )}

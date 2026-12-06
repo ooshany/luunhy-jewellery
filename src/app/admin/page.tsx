@@ -235,7 +235,7 @@ export default function AdminPage() {
               href="/admin/products"
               className="inline-flex items-center justify-center rounded-full bg-[#a9475b] px-6 py-3.5 text-[9px] font-semibold tracking-[0.15em] text-white transition hover:-translate-y-0.5 hover:bg-[#c16a7b]"
             >
-              MANAGE PRODUCTS ↗
+              MANAGE PRODUCTS 
             </Link>
 
             <button
@@ -250,7 +250,7 @@ export default function AdminPage() {
               href="/"
               className="rounded-full border border-[#d6a0a5] px-6 py-3.5 text-[9px] font-semibold tracking-[0.15em] text-white transition hover:bg-[#d6a0a5] hover:text-[#260b13]"
             >
-              VIEW WEBSITE ↗
+              VIEW WEBSITE 
             </Link>
           </div>
         </header>
@@ -357,7 +357,7 @@ export default function AdminPage() {
                   <p className="text-[9px] font-semibold tracking-[0.2em] text-[#b99da3]">
                     VERIFIED SALES
                   </p>
-                  <span className="text-2xl text-[#d47788]">↗</span>
+                  <span className="text-2xl text-[#d47788]"></span>
                 </div>
 
                 <h3 className="mt-6 text-2xl font-light text-[#e8b7bd] sm:text-3xl">

@@ -64,7 +64,7 @@ export default function CartPage() {
               className="mt-9 inline-flex items-center justify-center gap-3 rounded-full border border-[#a9475b] bg-[#a9475b] px-9 py-4 text-xs font-semibold tracking-[0.18em] text-white transition duration-300 hover:-translate-y-1 hover:border-[#c16a7b] hover:bg-[#c16a7b]"
             >
               EXPLORE COLLECTION
-              <span className="text-base">↗</span>
+              <span className="text-base"></span>
             </Link>
           </div>
         ) : (
@@ -222,7 +222,7 @@ export default function CartPage() {
                 className="mt-8 flex w-full items-center justify-center gap-3 rounded-full border border-[#a9475b] bg-[#a9475b] px-6 py-4 text-center text-xs font-semibold tracking-[0.15em] text-white transition duration-300 hover:-translate-y-1 hover:border-[#c16a7b] hover:bg-[#c16a7b]"
               >
                 PROCEED TO CHECKOUT
-                <span className="text-base">↗</span>
+                <span className="text-base"></span>
               </Link>
 
               {/* Continue shopping */}

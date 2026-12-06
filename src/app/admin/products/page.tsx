@@ -365,7 +365,7 @@ export default function AdminProductsPage() {
               href="/"
               className="rounded-full border border-[#d6a0a5] px-6 py-3.5 text-[9px] font-semibold tracking-[0.15em] text-white transition hover:bg-[#d6a0a5] hover:text-[#260b13]"
             >
-              VIEW WEBSITE ↗
+              VIEW WEBSITE 
             </Link>
           </div>
         </header>
@@ -666,8 +666,8 @@ export default function AdminProductsPage() {
                 {saving
                   ? "SAVING PRODUCT..."
                   : editingId
-                    ? "UPDATE PRODUCT ↗"
-                    : "ADD PRODUCT ↗"}
+                    ? "UPDATE PRODUCT "
+                    : "ADD PRODUCT "}
               </button>
 
               {editingId && (

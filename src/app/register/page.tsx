@@ -203,7 +203,7 @@ export default function RegisterPage() {
               className="flex w-full items-center justify-center gap-3 rounded-full bg-[#a9475b] px-8 py-5 text-[10px] font-semibold tracking-[0.25em] text-white transition hover:-translate-y-0.5 hover:bg-[#c16a7b] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "CREATING ACCOUNT..." : "CREATE ACCOUNT"}
-              {!loading && <span className="text-base">↗</span>}
+              {!loading && <span className="text-base"></span>}
             </button>
           </form>
 
@@ -217,7 +217,7 @@ export default function RegisterPage() {
               href="/login"
               className="mt-3 inline-flex items-center gap-2 text-xs font-semibold tracking-widest text-[#d6a0a5] transition hover:text-white"
             >
-              SIGN IN <span>↗</span>
+              SIGN IN <span></span>
             </Link>
           </div>
         </div>

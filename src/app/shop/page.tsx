@@ -142,7 +142,7 @@ export default async function ShopPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-[#16060b]/30 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
 
                     <span className="absolute bottom-4 left-1/2 -translate-x-1/2 translate-y-3 whitespace-nowrap rounded-full bg-white px-5 py-3 text-[9px] font-semibold tracking-widest text-[#260b13] opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                      VIEW DETAILS ↗
+                      VIEW DETAILS 
                     </span>
 
                   </div>

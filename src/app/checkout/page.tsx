@@ -8,7 +8,7 @@ import { useCart } from "../../context/CartContext";
 export default function CheckoutPage() {
   const { cartItems, buyNowItem, clearCart } = useCart();
 
-  // BUY NOW checks out only the selected product.
+  // BUY NOW checks out
   const checkoutItems = buyNowItem ? [buyNowItem] : cartItems;
 
   const [loading, setLoading] = useState(false);
@@ -175,7 +175,7 @@ Thank you!
               href="/#shop"
               className="mt-9 inline-flex items-center justify-center gap-3 rounded-full bg-[#a9475b] px-9 py-4 text-[10px] font-semibold tracking-[0.18em] transition hover:bg-[#c16a7b]"
             >
-              EXPLORE COLLECTION <span>↗</span>
+              EXPLORE COLLECTION <span></span>
             </Link>
           </div>
         ) : (
@@ -383,7 +383,7 @@ Thank you!
                 ) : (
                   <>
                     SUBMIT PURCHASE REQUEST
-                    <span className="text-lg">↗</span>
+                    <span className="text-lg"></span>
                   </>
                 )}
               </button>

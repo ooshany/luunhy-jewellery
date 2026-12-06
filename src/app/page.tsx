@@ -190,7 +190,7 @@ export default async function Home() {
             className="mt-10 inline-flex items-center justify-center gap-4 rounded-full border border-[#a9475b] bg-[#a9475b] px-9 py-4 text-[10px] font-semibold tracking-[0.2em] text-white shadow-lg shadow-black/20 transition duration-300 hover:-translate-y-1 hover:border-[#c16a7b] hover:bg-[#c16a7b]"
           >
             EXPLORE COLLECTION
-            <span className="text-lg">↗</span>
+            <span className="text-lg"></span>
           </a>
 
           <div className="mt-20 text-[9px] tracking-[0.35em] text-white/60">
@@ -270,7 +270,7 @@ export default async function Home() {
               className="inline-flex w-fit items-center gap-4 rounded-full border border-[#d6a0a5]/60 px-7 py-4 text-[10px] font-semibold tracking-[0.18em] text-white transition duration-300 hover:border-[#d6a0a5] hover:bg-[#a9475b]"
             >
               EXPLORE ALL PIECES
-              <span className="text-base">↗</span>
+              <span className="text-base"></span>
             </Link>
           </div>
 
@@ -307,7 +307,7 @@ export default async function Home() {
                       <div className="absolute inset-0 bg-gradient-to-t from-[#16060b]/30 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
 
                       <span className="absolute bottom-4 left-1/2 -translate-x-1/2 translate-y-3 whitespace-nowrap rounded-full bg-white px-5 py-3 text-[9px] font-semibold tracking-widest text-[#260b13] opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                        VIEW DETAILS ↗
+                        VIEW DETAILS 
                       </span>
                     </div>
 
@@ -336,7 +336,7 @@ export default async function Home() {
               className="inline-flex items-center justify-center gap-4 rounded-full bg-[#a9475b] px-10 py-4 text-[10px] font-semibold tracking-[0.2em] text-white transition duration-300 hover:-translate-y-1 hover:bg-[#c16a7b]"
             >
               DISCOVER THE FULL COLLECTION
-              <span className="text-base">↗</span>
+              <span className="text-base"></span>
             </Link>
           </div>
 
@@ -379,7 +379,7 @@ export default async function Home() {
             className="mt-9 inline-flex w-fit items-center justify-center gap-3 rounded-full border border-[#d6a0a5] px-8 py-4 text-[10px] font-semibold tracking-[0.17em] transition hover:border-[#a9475b] hover:bg-[#a9475b]"
           >
             DISCOVER CUSTOM DESIGNS
-            <span>↗</span>
+            <span></span>
           </Link>
         </div>
       </section>
@@ -470,7 +470,7 @@ export default async function Home() {
               className="mt-10 inline-flex items-center gap-4 rounded-full border border-[#d6a0a5] px-8 py-4 text-[10px] font-semibold tracking-[0.18em] text-white transition duration-300 hover:border-[#a9475b] hover:bg-[#a9475b]"
             >
               EXPLORE OUR COLLECTION
-              <span>↗</span>
+              <span></span>
             </Link>
 
           </div>
@@ -561,7 +561,7 @@ export default async function Home() {
           className="mt-9 inline-flex items-center justify-center gap-3 rounded-full border border-[#a9475b] bg-[#a9475b] px-9 py-4 text-[10px] font-semibold tracking-[0.18em] transition hover:-translate-y-1 hover:bg-[#c16a7b]"
         >
           DISCOVER THE COLLECTION
-          <span>↗</span>
+          <span></span>
         </a>
       </section>
 
@@ -635,7 +635,7 @@ export default async function Home() {
                 className="inline-flex items-center gap-2 rounded-full border border-[#70404b] px-5 py-3 text-[9px] font-semibold tracking-widest text-white transition hover:border-[#a9475b] hover:bg-[#a9475b]"
               >
                 EXPLORE COLLECTION
-                <span>↗</span>
+                <span></span>
               </Link>
             </div>
           </div>
