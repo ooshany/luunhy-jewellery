@@ -36,6 +36,7 @@ const emptyForm = {
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -43,12 +44,16 @@ export default function AdminProductsPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  // Load products
   async function loadProducts() {
     setLoading(true);
     setError("");
 
     try {
-      const response = await fetch("/api/admin/products");
+      const response = await fetch("/api/admin/products", {
+        cache: "no-store",
+      });
+
       const result = await response.json();
 
       if (response.status === 401) {
@@ -74,6 +79,7 @@ export default function AdminProductsPage() {
     loadProducts();
   }, []);
 
+  // Handle text and checkbox inputs
   function handleChange(
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) {
@@ -88,8 +94,40 @@ export default function AdminProductsPage() {
     }));
   }
 
+  // Handle image selection
+  function handleImageSelection(
+    event: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const files = Array.from(event.target.files || []);
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+    ];
+
+    if (files.some((file) => !allowedTypes.includes(file.type))) {
+      setError("Only JPG, PNG, WEBP and GIF images are allowed.");
+      event.target.value = "";
+      setSelectedImages([]);
+      return;
+    }
+
+    if (files.some((file) => file.size > 5 * 1024 * 1024)) {
+      setError("Each image must not exceed 5 MB.");
+      event.target.value = "";
+      setSelectedImages([]);
+      return;
+    }
+
+    setError("");
+    setSelectedImages(files);
+  }
+
+  // Start editing a product
   function startEditing(product: Product) {
     setEditingId(product.id);
+    setSelectedImages([]);
 
     setForm({
       name: product.name,
@@ -112,39 +150,82 @@ export default function AdminProductsPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  // Reset form
   function resetForm() {
     setForm(emptyForm);
+    setSelectedImages([]);
     setEditingId(null);
     setMessage("");
     setError("");
   }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  // Upload selected images to Supabase Storage
+  async function uploadImages(): Promise<string[]> {
+    const uploadedImageUrls: string[] = [];
+
+    for (const image of selectedImages) {
+      const imageFormData = new FormData();
+      imageFormData.append("file", image);
+
+      const response = await fetch("/api/admin/products/upload", {
+        method: "POST",
+        body: imageFormData,
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          window.location.href = "/login";
+        }
+
+        throw new Error(result.error || "Image upload failed.");
+      }
+
+      uploadedImageUrls.push(result.image_url);
+    }
+
+    return uploadedImageUrls;
+  }
+
+  // Add or update product
+  async function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
 
     setSaving(true);
     setMessage("");
     setError("");
 
-    const imageUrls = form.image_urls
-      .split(/\n|,/)
-      .map((url) => url.trim())
-      .filter(Boolean);
-
-    const payload = {
-      name: form.name,
-      description: form.description,
-      price: Number(form.price),
-      material: form.material,
-      gemstone: form.gemstone,
-      weight: form.weight === "" ? null : Number(form.weight),
-      stock_quantity: Number(form.stock_quantity),
-      is_available: form.is_available,
-      category_id: form.category_id || null,
-      image_urls: imageUrls,
-    };
-
     try {
+      // Upload selected images
+      const uploadedImageUrls = await uploadImages();
+
+      // Keep existing image URLs and add uploaded images
+      const existingImageUrls = form.image_urls
+        .split(/\n|,/)
+        .map((url) => url.trim())
+        .filter(Boolean);
+
+      const allImageUrls = [
+        ...existingImageUrls,
+        ...uploadedImageUrls,
+      ];
+
+      const payload = {
+        name: form.name,
+        description: form.description,
+        price: Number(form.price),
+        material: form.material,
+        gemstone: form.gemstone,
+        weight: form.weight === "" ? null : Number(form.weight),
+        stock_quantity: Number(form.stock_quantity),
+        is_available: form.is_available,
+        category_id: form.category_id || null,
+        image_urls: allImageUrls,
+      };
+
       const response = await fetch(
         editingId
           ? `/api/admin/products/${editingId}`
@@ -176,6 +257,7 @@ export default function AdminProductsPage() {
       );
 
       setForm(emptyForm);
+      setSelectedImages([]);
       setEditingId(null);
 
       await loadProducts();
@@ -188,6 +270,7 @@ export default function AdminProductsPage() {
     }
   }
 
+  // Delete product
   async function deleteProduct(id: string) {
     const confirmed = window.confirm(
       "Are you sure you want to delete this product?"
@@ -234,12 +317,18 @@ export default function AdminProductsPage() {
   return (
     <main className="min-h-screen bg-[#faf9f6] px-4 py-10 text-[#333] sm:px-8">
       <div className="mx-auto max-w-6xl">
+
+        {/* Header */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="mb-2 text-xs tracking-[0.3em] text-[#a88b5b]">
               LUUNHY JEWELLERY
             </p>
-            <h1 className="text-3xl font-light">Product Management</h1>
+
+            <h1 className="text-3xl font-light">
+              Product Management
+            </h1>
+
             <p className="mt-2 text-sm text-gray-500">
               Add, edit and manage your jewellery products.
             </p>
@@ -253,27 +342,35 @@ export default function AdminProductsPage() {
           </Link>
         </div>
 
+        {/* Success message */}
         {message && (
           <div className="mb-5 rounded border border-green-200 bg-green-50 p-3 text-sm text-green-700">
             {message}
           </div>
         )}
 
+        {/* Error message */}
         {error && (
           <div className="mb-5 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">
             {error}
           </div>
         )}
 
+        {/* Product form */}
         <section className="mb-10 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
           <h2 className="mb-6 text-xl font-medium">
             {editingId ? "Edit Product" : "Add New Product"}
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-5">
+
             <div className="grid gap-5 md:grid-cols-2">
+
               <div>
-                <label className="mb-2 block text-sm">Product Name *</label>
+                <label className="mb-2 block text-sm">
+                  Product Name *
+                </label>
+
                 <input
                   className={inputClass}
                   name="name"
@@ -284,7 +381,10 @@ export default function AdminProductsPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm">Price (LKR) *</label>
+                <label className="mb-2 block text-sm">
+                  Price (LKR) *
+                </label>
+
                 <input
                   className={inputClass}
                   type="number"
@@ -298,7 +398,10 @@ export default function AdminProductsPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm">Material</label>
+                <label className="mb-2 block text-sm">
+                  Material
+                </label>
+
                 <input
                   className={inputClass}
                   name="material"
@@ -309,7 +412,10 @@ export default function AdminProductsPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm">Gemstone</label>
+                <label className="mb-2 block text-sm">
+                  Gemstone
+                </label>
+
                 <input
                   className={inputClass}
                   name="gemstone"
@@ -320,7 +426,10 @@ export default function AdminProductsPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm">Weight (carats/grams)</label>
+                <label className="mb-2 block text-sm">
+                  Weight (carats/grams)
+                </label>
+
                 <input
                   className={inputClass}
                   type="number"
@@ -333,7 +442,10 @@ export default function AdminProductsPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm">Stock Quantity *</label>
+                <label className="mb-2 block text-sm">
+                  Stock Quantity *
+                </label>
+
                 <input
                   className={inputClass}
                   type="number"
@@ -347,7 +459,10 @@ export default function AdminProductsPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm">Category ID (optional)</label>
+                <label className="mb-2 block text-sm">
+                  Category ID (optional)
+                </label>
+
                 <input
                   className={inputClass}
                   name="category_id"
@@ -356,10 +471,15 @@ export default function AdminProductsPage() {
                   placeholder="Paste an existing category UUID"
                 />
               </div>
+
             </div>
 
+            {/* Description */}
             <div>
-              <label className="mb-2 block text-sm">Description</label>
+              <label className="mb-2 block text-sm">
+                Description
+              </label>
+
               <textarea
                 className={inputClass}
                 name="description"
@@ -369,23 +489,62 @@ export default function AdminProductsPage() {
               />
             </div>
 
+            {/* Image upload */}
             <div>
               <label className="mb-2 block text-sm">
-                Product Image URLs
+                Upload Product Images
               </label>
-              <textarea
-                className={inputClass}
-                name="image_urls"
-                value={form.image_urls}
-                onChange={handleChange}
-                rows={3}
-                placeholder={"Enter one image URL per line"}
+
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                multiple
+                onChange={handleImageSelection}
+                className="w-full rounded border border-gray-300 bg-white p-3 text-sm"
               />
-              <p className="mt-1 text-xs text-gray-500">
-                Use publicly accessible HTTP or HTTPS image URLs.
+
+              <p className="mt-2 text-xs text-gray-500">
+                Select one or more images from your computer.
+                JPG, PNG, WEBP and GIF are supported.
+                Maximum 5 MB per image.
               </p>
+
+              {selectedImages.length > 0 && (
+                <div className="mt-3">
+                  <p className="mb-2 text-sm text-green-700">
+                    {selectedImages.length} image(s) selected.
+                  </p>
+
+                  <div className="flex flex-wrap gap-3">
+                    {selectedImages.map((image, index) => (
+                      <div
+                        key={`${image.name}-${index}`}
+                        className="rounded border border-gray-200 p-2"
+                      >
+                        <img
+                          src={URL.createObjectURL(image)}
+                          alt={image.name}
+                          className="h-20 w-20 rounded object-cover"
+                        />
+
+                        <p className="mt-1 max-w-20 truncate text-xs text-gray-500">
+                          {image.name}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {editingId && form.image_urls && (
+                <p className="mt-3 text-xs text-gray-500">
+                  Existing product images will be retained.
+                  Newly selected images will be added.
+                </p>
+              )}
             </div>
 
+            {/* Availability */}
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
@@ -398,10 +557,13 @@ export default function AdminProductsPage() {
                   }))
                 }
               />
+
               Product is available for purchase
             </label>
 
+            {/* Form buttons */}
             <div className="flex flex-wrap gap-3">
+
               <button
                 type="submit"
                 disabled={saving}
@@ -423,13 +585,19 @@ export default function AdminProductsPage() {
                   Cancel Editing
                 </button>
               )}
+
             </div>
           </form>
         </section>
 
+        {/* All products */}
         <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-medium">All Products</h2>
+            <h2 className="text-xl font-medium">
+              All Products
+            </h2>
+
             <span className="text-sm text-gray-500">
               {products.length} products
             </span>
@@ -446,6 +614,7 @@ export default function AdminProductsPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[750px] text-left text-sm">
+
                 <thead>
                   <tr className="border-b bg-gray-50 text-gray-600">
                     <th className="p-3">Product</th>
@@ -458,9 +627,13 @@ export default function AdminProductsPage() {
 
                 <tbody>
                   {products.map((product) => (
-                    <tr key={product.id} className="border-b last:border-0">
+                    <tr
+                      key={product.id}
+                      className="border-b last:border-0"
+                    >
                       <td className="p-3">
                         <div className="flex items-center gap-3">
+
                           {product.product_images?.[0]?.image_url && (
                             <img
                               src={product.product_images[0].image_url}
@@ -470,7 +643,10 @@ export default function AdminProductsPage() {
                           )}
 
                           <div>
-                            <p className="font-medium">{product.name}</p>
+                            <p className="font-medium">
+                              {product.name}
+                            </p>
+
                             <p className="text-xs text-gray-500">
                               {product.material || "Jewellery"}
                             </p>
@@ -482,7 +658,9 @@ export default function AdminProductsPage() {
                         LKR {Number(product.price).toLocaleString("en-LK")}
                       </td>
 
-                      <td className="p-3">{product.stock_quantity}</td>
+                      <td className="p-3">
+                        {product.stock_quantity}
+                      </td>
 
                       <td className="p-3">
                         <span
@@ -492,12 +670,15 @@ export default function AdminProductsPage() {
                               : "text-red-600"
                           }
                         >
-                          {product.is_available ? "Available" : "Unavailable"}
+                          {product.is_available
+                            ? "Available"
+                            : "Unavailable"}
                         </span>
                       </td>
 
                       <td className="p-3">
                         <div className="flex gap-3">
+
                           <button
                             onClick={() => startEditing(product)}
                             className="text-[#a88b5b] hover:underline"
@@ -511,15 +692,18 @@ export default function AdminProductsPage() {
                           >
                             Delete
                           </button>
+
                         </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
+
               </table>
             </div>
           )}
         </section>
+
       </div>
     </main>
   );
