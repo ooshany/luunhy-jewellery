@@ -2,6 +2,7 @@
 import { createClient } from "../../utils/supabase/server";
 import CartIcon from "../components/CartIcon";
 import Link from "next/link";
+import CategoryCarousel from "../components/CategoryCarousel";
 
 const categoryImages: Record<string, string> = {
   Rings:
@@ -216,52 +217,28 @@ export default async function Home() {
         </p>
       </section>
 
-      {/* Categories */}
-      <section className="mx-auto max-w-7xl px-6 pb-28">
+            
+      {/* Categories - Interactive Centre Focus Carousel */}
+<section className="overflow-hidden bg-[#18070d] px-5 py-24 md:py-28">
 
-        <div className="mb-12 text-center">
-          <p className="text-[10px] font-semibold tracking-[0.4em] text-[#d47788]">
-            FIND YOUR STYLE
-          </p>
+  <div className="mb-8 text-center">
+    <p className="text-[10px] font-semibold tracking-[0.4em] text-[#d47788]">
+      FIND YOUR STYLE
+    </p>
 
-          <h2 className="mt-4 text-4xl font-light tracking-tight md:text-5xl">
-            Explore Collections
-          </h2>
-        </div>
+    <h2 className="mt-4 text-4xl font-light tracking-tight text-white md:text-5xl">
+      Explore Collections
+    </h2>
 
-        {categories.length === 0 ? (
-          <p className="py-12 text-center text-sm text-white/60">
-            Collections will be available soon.
-          </p>
-        ) : (
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
-            {categories.map((category) => (
-              <a
-                href="#shop"
-                key={category.id}
-                className="group"
-              >
-                <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-[#70404b] bg-[#32131d] transition duration-300 group-hover:border-[#a9475b]">
+    <p className="mx-auto mt-4 max-w-md text-xs font-light leading-7 text-white/50">
+      Discover jewellery that reflects your individuality.
+      Find the perfect piece for every moment.
+    </p>
+  </div>
 
-                  <img
-                    src={category.image}
-                    alt={category.name}
-                    className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
-                  />
+  <CategoryCarousel categories={categories} />
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#1b080e]/90 via-transparent to-transparent" />
-
-                  <div className="absolute inset-x-3 bottom-4 rounded-full border border-white/20 bg-[#260b13]/60 px-3 py-3 text-center backdrop-blur-sm transition group-hover:border-[#d6a0a5] group-hover:bg-[#641b2b]/80">
-                    <h3 className="text-xs font-medium tracking-widest text-white md:text-sm">
-                      {category.name.toUpperCase()}
-                    </h3>
-                  </div>
-                </div>
-              </a>
-            ))}
-          </div>
-        )}
-      </section>
+</section>
 
       {/* Featured products */}
       <section id="shop" className="bg-[#32131d] px-6 py-24 md:py-28">
