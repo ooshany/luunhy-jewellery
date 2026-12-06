@@ -36,6 +36,7 @@ export default async function Home() {
     user?.email?.split("@")[0] ||
     "My Account";
 
+  // Fetch categories
   const { data: categoryData } = await supabase
     .from("categories")
     .select("id, name, description")
@@ -48,6 +49,7 @@ export default async function Home() {
       "https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=700&q=85",
   }));
 
+  // Fetch only four featured products for homepage
   const { data: productData } = await supabase
     .from("products")
     .select(`
@@ -55,11 +57,14 @@ export default async function Home() {
       name,
       price,
       is_available,
+      created_at,
       product_images (
         image_url
       )
     `)
-    .eq("is_available", true);
+    .eq("is_available", true)
+    .order("created_at", { ascending: false })
+    .limit(4);
 
   const products = (productData ?? []).map((product) => ({
     id: product.id,
@@ -166,7 +171,6 @@ export default async function Home() {
         {/* Hero content */}
         <div className="relative z-10 mx-auto w-full max-w-7xl px-6 py-24 text-center md:px-12">
 
-
           <h1 className="mx-auto max-w-5xl text-5xl font-light leading-[1.12] tracking-[-0.045em] sm:text-6xl md:text-7xl lg:text-8xl">
             Jewellery that
             <br />
@@ -217,34 +221,33 @@ export default async function Home() {
         </p>
       </section>
 
-            
       {/* Categories - Interactive Centre Focus Carousel */}
-<section className="overflow-hidden bg-[#18070d] px-5 py-24 md:py-28">
+      <section className="overflow-hidden bg-[#18070d] px-5 py-24 md:py-28">
 
-  <div className="mb-8 text-center">
-    <p className="text-[10px] font-semibold tracking-[0.4em] text-[#d47788]">
-      FIND YOUR STYLE
-    </p>
+        <div className="mb-8 text-center">
+          <p className="text-[10px] font-semibold tracking-[0.4em] text-[#d47788]">
+            FIND YOUR STYLE
+          </p>
 
-    <h2 className="mt-4 text-4xl font-light tracking-tight text-white md:text-5xl">
-      Explore Collections
-    </h2>
+          <h2 className="mt-4 text-4xl font-light tracking-tight text-white md:text-5xl">
+            Explore Collections
+          </h2>
 
-    <p className="mx-auto mt-4 max-w-md text-xs font-light leading-7 text-white/50">
-      Discover jewellery that reflects your individuality.
-      Find the perfect piece for every moment.
-    </p>
-  </div>
+          <p className="mx-auto mt-4 max-w-md text-xs font-light leading-7 text-white/50">
+            Discover jewellery that reflects your individuality.
+            Find the perfect piece for every moment.
+          </p>
+        </div>
 
-  <CategoryCarousel categories={categories} />
+        <CategoryCarousel categories={categories} />
 
-</section>
+      </section>
 
-      {/* Featured products */}
-      <section id="shop" className="bg-[#32131d] px-6 py-24 md:py-28">
-
+      {/* Featured Jewellery */}
+      <section id="shop" className="bg-[#260b13] px-6 py-24 md:py-32">
         <div className="mx-auto max-w-7xl">
 
+          {/* Section heading */}
           <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
 
             <div>
@@ -252,37 +255,45 @@ export default async function Home() {
                 SELECTED WITH LOVE
               </p>
 
-              <h2 className="mt-4 text-4xl font-light tracking-tight md:text-5xl">
+              <h2 className="mt-4 text-4xl font-light tracking-tight text-white md:text-6xl">
                 Featured Pieces
               </h2>
+
+              <p className="mt-4 max-w-md text-sm font-light leading-7 text-white/55">
+                A selection of our favourite pieces, thoughtfully chosen
+                to make every moment special.
+              </p>
             </div>
 
-            <a
-              href="#shop"
-              className="inline-flex w-fit items-center gap-3 rounded-full border border-[#70404b] px-6 py-3 text-[9px] font-semibold tracking-[0.15em] text-white/80 transition hover:border-[#d6a0a5] hover:bg-[#3b1924] hover:text-white"
+            <Link
+              href="/shop"
+              className="inline-flex w-fit items-center gap-4 rounded-full border border-[#d6a0a5]/60 px-7 py-4 text-[10px] font-semibold tracking-[0.18em] text-white transition duration-300 hover:border-[#d6a0a5] hover:bg-[#a9475b]"
             >
               EXPLORE ALL PIECES
-              <span>↗</span>
-            </a>
+              <span className="text-base">↗</span>
+            </Link>
           </div>
 
+          {/* Featured product cards */}
           {products.length === 0 ? (
-            <p className="rounded-3xl border border-[#70404b] bg-[#260b13] px-6 py-16 text-center text-sm text-white/60">
+            <p className="py-16 text-center text-sm text-white/60">
               Our collection is being updated. Please visit us again soon.
             </p>
           ) : (
-            <div className="grid grid-cols-2 gap-5 md:grid-cols-3 md:gap-7 lg:grid-cols-4">
-              {products.map((product) => (
-                <article
-                  key={product.id}
-                  className="group overflow-hidden rounded-3xl border border-[#70404b] bg-[#260b13] p-3 transition duration-300 hover:-translate-y-1 hover:border-[#a9475b] sm:p-4"
-                >
+            <div className="grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-4 md:gap-x-8">
 
-                  <Link href={`/products/${product.id}`}>
-                    <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#3b1924]">
+              {products.map((product) => (
+                <article key={product.id} className="group">
+
+                  <Link
+                    href={`/products/${product.id}`}
+                    className="block"
+                  >
+                    {/* Product image */}
+                    <div className="relative aspect-[3/4] overflow-hidden rounded-[20px] bg-[#32131d]">
 
                       {product.tag && (
-                        <span className="absolute left-3 top-3 z-10 rounded-full border border-white/20 bg-[#a9475b] px-3 py-2 text-[8px] font-semibold tracking-widest text-white">
+                        <span className="absolute left-3 top-3 z-10 rounded-full bg-[#a9475b] px-3 py-2 text-[8px] font-semibold tracking-widest text-white">
                           {product.tag}
                         </span>
                       )}
@@ -290,29 +301,45 @@ export default async function Home() {
                       <img
                         src={product.image}
                         alt={product.name}
-                        className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                        className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-105"
                       />
+
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#16060b]/30 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
+
+                      <span className="absolute bottom-4 left-1/2 -translate-x-1/2 translate-y-3 whitespace-nowrap rounded-full bg-white px-5 py-3 text-[9px] font-semibold tracking-widest text-[#260b13] opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                        VIEW DETAILS ↗
+                      </span>
                     </div>
 
-                    <h3 className="mt-5 text-sm font-medium tracking-wide text-white transition group-hover:text-[#e8b7bd] md:text-base">
-                      {product.name}
-                    </h3>
+                    {/* Product information */}
+                    <div className="mt-5">
+                      <h3 className="text-sm font-medium text-white transition group-hover:text-[#e8b7bd] md:text-base">
+                        {product.name}
+                      </h3>
 
-                    <p className="mt-2 text-sm font-medium text-[#e8b7bd]">
-                      {product.price}
-                    </p>
+                      <p className="mt-2 text-xs font-medium tracking-wide text-[#d6a0a5]">
+                        {product.price}
+                      </p>
+                    </div>
                   </Link>
 
-                  <Link
-                    href={`/products/${product.id}`}
-                    className="mt-5 flex w-full items-center justify-center rounded-full border border-[#70404b] px-4 py-3 text-[9px] font-semibold tracking-[0.16em] text-white transition hover:border-[#a9475b] hover:bg-[#a9475b]"
-                  >
-                    VIEW DETAILS
-                  </Link>
                 </article>
               ))}
+
             </div>
           )}
+
+          {/* Full collection link */}
+          <div className="mt-16 text-center">
+            <Link
+              href="/shop"
+              className="inline-flex items-center justify-center gap-4 rounded-full bg-[#a9475b] px-10 py-4 text-[10px] font-semibold tracking-[0.2em] text-white transition duration-300 hover:-translate-y-1 hover:bg-[#c16a7b]"
+            >
+              DISCOVER THE FULL COLLECTION
+              <span className="text-base">↗</span>
+            </Link>
+          </div>
+
         </div>
       </section>
 
@@ -357,62 +384,161 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* About Luunhy */}
-      <section id="about" className="mx-auto max-w-7xl px-6 py-28">
+      
+      {/* Our Story */}
+      <section
+        id="about"
+        className="overflow-hidden bg-[#260b13] px-6 py-24 md:py-32"
+      >
+        <div className="mx-auto grid max-w-7xl items-center gap-14 md:grid-cols-2 md:gap-20">
 
-        <div className="text-center">
-          <p className="text-[10px] font-semibold tracking-[0.4em] text-[#d47788]">
-            WHY LUUNHY
-          </p>
+          {/* Story image */}
+          <div className="relative">
+            <div className="aspect-[4/5] overflow-hidden rounded-[24px]">
+              <img
+                src="https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=1200&q=90"
+                alt="Elegant jewellery collection"
+                className="h-full w-full object-cover"
+              />
+            </div>
 
-          <h2 className="mt-5 text-4xl font-light tracking-tight md:text-5xl">
-            The details make the difference.
-          </h2>
-        </div>
-
-        <div className="mt-16 grid gap-5 sm:grid-cols-2 md:grid-cols-4">
-
-          {[
-            {
-              icon: "✧",
-              title: "Thoughtful Designs",
-              description: "Pieces selected with attention to every detail.",
-            },
-            {
-              icon: "◇",
-              title: "Beautiful Gemstones",
-              description: "Discover unique gemstones and their beauty.",
-            },
-            {
-              icon: "♡",
-              title: "Made for You",
-              description: "Personalised jewellery inspired by your vision.",
-            },
-            {
-              icon: "✦",
-              title: "Personal Service",
-              description: "A shopping experience centred around you.",
-            },
-          ].map((feature) => (
-            <div
-              key={feature.title}
-              className="rounded-3xl border border-[#70404b] bg-[#32131d] px-6 py-9 text-center transition duration-300 hover:-translate-y-1 hover:border-[#a9475b]"
-            >
-              <span className="text-4xl font-light text-[#d47788]">
-                {feature.icon}
-              </span>
-
-              <h3 className="mt-5 text-sm font-semibold tracking-wide">
-                {feature.title}
-              </h3>
-
-              <p className="mt-3 text-xs font-light leading-7 text-white/60">
-                {feature.description}
+            <div className="absolute -bottom-6 -right-3 rounded-2xl border border-[#70404b] bg-[#32131d] px-6 py-5 md:-right-6">
+              <p className="text-[9px] tracking-[0.3em] text-[#d6a0a5]">
+                OUR PHILOSOPHY
+              </p>
+              <p className="mt-2 text-lg font-light text-white">
+                Elegance in Every Detail.
               </p>
             </div>
-          ))}
+          </div>
+
+          {/* Story content */}
+          <div className="py-5">
+
+            <p className="text-[10px] font-semibold tracking-[0.4em] text-[#d47788]">
+              THE STORY OF LUUNHY
+            </p>
+
+            <h2 className="mt-6 text-4xl font-light leading-tight tracking-tight md:text-6xl">
+              A New Beginning.
+              <span className="block text-white/55">
+                A Timeless Vision.
+              </span>
+            </h2>
+
+            <div className="mt-8 space-y-5 text-sm font-light leading-8 text-white/65">
+
+              <p>
+                Every beautiful journey begins with an idea.
+                Luunhy Jewellery was created from a love for
+                elegant jewellery, beautiful gemstones and the
+                little details that make every piece special.
+              </p>
+
+              <p>
+                As a new jewellery brand from Sri Lanka, our
+                vision is to create a space where everyone can
+                discover pieces that reflect their individuality.
+                We bring together thoughtfully selected jewellery,
+                beautiful designs and gemstone-inspired elegance
+                for different styles and occasions.
+              </p>
+
+              <p>
+                We believe jewellery is more than an accessory.
+                It can celebrate a milestone, hold a precious
+                memory or simply make an ordinary day feel special.
+              </p>
+
+              <p>
+                From everyday favourites to statement pieces
+                and personalised jewellery, we want every
+                Luunhy experience to feel meaningful.
+              </p>
+
+            </div>
+
+            <div className="mt-9 border-l border-[#a9475b] pl-5">
+              <p className="text-base font-light italic leading-7 text-[#e8b7bd]">
+                Our journey is just beginning, and we'd love
+                for you to be part of it.
+              </p>
+            </div>
+
+            <Link
+              href="/shop"
+              className="mt-10 inline-flex items-center gap-4 rounded-full border border-[#d6a0a5] px-8 py-4 text-[10px] font-semibold tracking-[0.18em] text-white transition duration-300 hover:border-[#a9475b] hover:bg-[#a9475b]"
+            >
+              EXPLORE OUR COLLECTION
+              <span>↗</span>
+            </Link>
+
+          </div>
+        </div>
+
+        {/* Brand values */}
+        <div className="mx-auto mt-28 max-w-7xl">
+
+          <div className="text-center">
+            <p className="text-[10px] font-semibold tracking-[0.4em] text-[#d47788]">
+              WHAT INSPIRES US
+            </p>
+
+            <h3 className="mt-5 text-3xl font-light tracking-tight md:text-4xl">
+              What Makes Luunhy Special
+            </h3>
+          </div>
+
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 md:grid-cols-4">
+
+            {[
+              {
+                icon: "✧",
+                title: "Individuality",
+                description:
+                  "Discover pieces that reflect your personality and personal style.",
+              },
+              {
+                icon: "◇",
+                title: "Beautiful Details",
+                description:
+                  "Explore jewellery and gemstones chosen for their distinctive beauty.",
+              },
+              {
+                icon: "♡",
+                title: "Meaningful Moments",
+                description:
+                  "Find special pieces for celebrations, memories and everyday moments.",
+              },
+              {
+                icon: "✦",
+                title: "Personal Expression",
+                description:
+                  "Bring your own ideas to life with personalised jewellery designs.",
+              },
+            ].map((feature) => (
+              <div
+                key={feature.title}
+                className="px-6 py-9 text-center transition duration-300"
+              >
+                <span className="text-4xl font-light text-[#d47788]">
+                  {feature.icon}
+                </span>
+
+                <h4 className="mt-5 text-sm font-semibold tracking-wide text-white">
+                  {feature.title}
+                </h4>
+
+                <p className="mt-3 text-xs font-light leading-7 text-white/55">
+                  {feature.description}
+                </p>
+              </div>
+            ))}
+
+          </div>
         </div>
       </section>
+
 
       {/* Brand message */}
       <section className="bg-[#32131d] px-6 py-24 text-center">
@@ -467,9 +593,10 @@ export default async function Home() {
             </h3>
 
             <div className="mt-6 flex flex-col items-start gap-4 text-xs font-light text-white/60">
-              <a href="#shop" className="transition hover:text-[#e8b7bd]">
+
+              <Link href="/shop" className="transition hover:text-[#e8b7bd]">
                 Shop Collection
-              </a>
+              </Link>
 
               <a href="#custom" className="transition hover:text-[#e8b7bd]">
                 Custom Jewellery
@@ -503,13 +630,13 @@ export default async function Home() {
               <p>Sri Lanka</p>
               <p>Discover our latest jewellery collections and updates.</p>
 
-              <a
-                href="#shop"
+              <Link
+                href="/shop"
                 className="inline-flex items-center gap-2 rounded-full border border-[#70404b] px-5 py-3 text-[9px] font-semibold tracking-widest text-white transition hover:border-[#a9475b] hover:bg-[#a9475b]"
               >
                 EXPLORE COLLECTION
                 <span>↗</span>
-              </a>
+              </Link>
             </div>
           </div>
         </div>
