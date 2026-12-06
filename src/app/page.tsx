@@ -74,20 +74,21 @@ export default async function Home() {
     <main className="min-h-screen overflow-hidden bg-[#260b13] text-white">
 
       {/* Announcement bar */}
-      <div className="bg-[#a9475b] px-4 py-3 text-center text-[9px] font-semibold tracking-[0.25em] text-white sm:text-[10px]">
+      <div className="relative z-[60] bg-[#a9475b] px-4 py-3 text-center text-[9px] font-semibold tracking-[0.25em] text-white sm:text-[10px]">
         DISCOVER THE ART OF TIMELESS JEWELLERY
       </div>
 
       {/* Navigation */}
-      <header className="sticky top-0 z-50 border-b border-[#70404b]/50 bg-[#260b13]/95 backdrop-blur-xl">
+      <header className="absolute top-[42px] left-0 z-50 w-full bg-transparent">
         <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 md:px-8">
 
-          {/* Logo */}
-          <Link href="/" className="shrink-0 text-xl font-light tracking-[0.2em] md:text-2xl">
-            LUUNHY<span className="text-[#d47788]">.</span>
-            <span className="mt-1 block text-center text-[7px] tracking-[0.55em]">
-              JEWELLERY
-            </span>
+          {/* Official Luunhy Logo */}
+          <Link href="/" className="flex shrink-0 items-center">
+            <img
+              src="/images/luunhy-logo.png"
+              alt="Luunhy Jewellery"
+              className="h-12 w-auto object-contain md:h-14"
+            />
           </Link>
 
           {/* Desktop navigation */}
@@ -143,22 +144,27 @@ export default async function Home() {
       {/* Hero section */}
       <section className="relative flex min-h-[620px] items-center overflow-hidden md:min-h-[760px]">
 
+        {/* Hero background video */}
         <div className="absolute inset-0">
-          <img
-            src="https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=2000&q=90"
-            alt="Elegant jewellery collection"
-            className="h-full w-full object-cover object-center"
-          />
+          <video
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          >
+            <source src="/videos/luunhy-hero.mp4" type="video/mp4" />
+          </video>
 
+          {/* Dark overlays */}
           <div className="absolute inset-0 bg-gradient-to-r from-[#18070d]/90 via-[#3b101d]/65 to-[#641b2b]/20" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#260b13] via-transparent to-black/20" />
         </div>
 
+        {/* Hero content */}
         <div className="relative z-10 mx-auto w-full max-w-7xl px-6 py-24 text-center md:px-12">
 
-          <p className="mb-8 text-[9px] font-semibold tracking-[0.4em] text-[#e8b7bd] sm:text-xs">
-            THE BEAUTY OF BEING UNIQUE
-          </p>
 
           <h1 className="mx-auto max-w-5xl text-5xl font-light leading-[1.12] tracking-[-0.045em] sm:text-6xl md:text-7xl lg:text-8xl">
             Jewellery that

@@ -19,13 +19,9 @@ export default function RootLayout({
   children,
 }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body
-        className={`${manrope.className} min-h-full flex flex-col`}
-      >
-        <CartProvider>
-          {children}
-        </CartProvider>
+    <html lang="en" className="min-h-full">
+      <body className={`${manrope.className} m-0 min-h-screen p-0`}>
+        <CartProvider>{children}</CartProvider>
       </body>
     </html>
   );
