@@ -79,18 +79,15 @@ export default function AdminProductsPage() {
     loadProducts();
   }, []);
 
-  // Handle text and checkbox inputs
+  // Handle text inputs
   function handleChange(
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) {
-    const { name, value, type } = event.target;
+    const { name, value } = event.target;
 
     setForm((previous) => ({
       ...previous,
-      [name]:
-        type === "checkbox"
-          ? (event.target as HTMLInputElement).checked
-          : value,
+      [name]: value,
     }));
   }
 
@@ -99,6 +96,7 @@ export default function AdminProductsPage() {
     event: React.ChangeEvent<HTMLInputElement>
   ) {
     const files = Array.from(event.target.files || []);
+
     const allowedTypes = [
       "image/jpeg",
       "image/png",
@@ -159,7 +157,7 @@ export default function AdminProductsPage() {
     setError("");
   }
 
-  // Upload selected images to Supabase Storage
+  // Upload selected images
   async function uploadImages(): Promise<string[]> {
     const uploadedImageUrls: string[] = [];
 
@@ -199,10 +197,8 @@ export default function AdminProductsPage() {
     setError("");
 
     try {
-      // Upload selected images
       const uploadedImageUrls = await uploadImages();
 
-      // Keep existing image URLs and add uploaded images
       const existingImageUrls = form.image_urls
         .split(/\n|,/)
         .map((url) => url.trim())
@@ -312,96 +308,197 @@ export default function AdminProductsPage() {
   }
 
   const inputClass =
-    "w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#a88b5b]";
+    "mt-2 w-full rounded-2xl border border-[#70404b] bg-[#260b13] px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-[#8f6d76] focus:border-[#d47788] focus:ring-1 focus:ring-[#d47788]";
+
+  const labelClass =
+    "block text-xs font-medium tracking-wide text-[#e8dadd]";
+
+  const formatPrice = (price: number) =>
+    `LKR ${Number(price).toLocaleString("en-LK")}`;
 
   return (
-    <main className="min-h-screen bg-[#faf9f6] px-4 py-10 text-[#333] sm:px-8">
-      <div className="mx-auto max-w-6xl">
+    <main className="relative min-h-screen overflow-hidden bg-[#260b13] px-5 py-8 text-white sm:px-8 md:py-12">
+
+      {/* Background decoration */}
+      <div className="pointer-events-none absolute -left-40 top-0 h-96 w-96 rounded-full bg-[#a9475b]/10 blur-[120px]" />
+      <div className="pointer-events-none absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-[#a9475b]/10 blur-[120px]" />
+
+      <div className="relative z-10 mx-auto max-w-7xl">
 
         {/* Header */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <header className="flex flex-col justify-between gap-6 border-b border-[#70404b] pb-8 sm:flex-row sm:items-center">
+
           <div>
-            <p className="mb-2 text-xs tracking-[0.3em] text-[#a88b5b]">
-              LUUNHY JEWELLERY
+            <Link href="/" className="inline-block">
+              <span className="text-3xl font-light tracking-[0.25em]">
+                LUUNHY
+                <span className="text-[#d47788]">.</span>
+              </span>
+
+              <span className="mt-2 block text-[8px] tracking-[0.5em] text-[#d6a0a5]">
+                JEWELLERY
+              </span>
+            </Link>
+
+            <p className="mt-7 text-[9px] font-semibold tracking-[0.35em] text-[#d47788]">
+              INVENTORY MANAGEMENT
             </p>
 
-            <h1 className="text-3xl font-light">
+            <h1 className="mt-3 text-3xl font-light tracking-wide sm:text-4xl">
               Product Management
             </h1>
 
-            <p className="mt-2 text-sm text-gray-500">
-              Add, edit and manage your jewellery products.
+            <p className="mt-3 text-sm text-[#b99da3]">
+              Manage your jewellery collection, prices and stock.
             </p>
           </div>
 
-          <Link
-            href="/admin"
-            className="border border-[#a88b5b] px-5 py-2 text-sm hover:bg-[#a88b5b] hover:text-white"
-          >
-            Back to Dashboard
-          </Link>
-        </div>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/admin"
+              className="rounded-full border border-[#70404b] px-6 py-3.5 text-[9px] font-semibold tracking-[0.15em] text-[#f0cbd1] transition hover:border-[#d47788] hover:bg-[#3b1924]"
+            >
+              ← DASHBOARD
+            </Link>
 
-        {/* Success message */}
+            <Link
+              href="/"
+              className="rounded-full border border-[#d6a0a5] px-6 py-3.5 text-[9px] font-semibold tracking-[0.15em] text-white transition hover:bg-[#d6a0a5] hover:text-[#260b13]"
+            >
+              VIEW WEBSITE ↗
+            </Link>
+          </div>
+        </header>
+
+        {/* Summary */}
+        <section className="mt-9 grid gap-4 sm:grid-cols-3">
+
+          <div className="rounded-[22px] border border-[#70404b] bg-[#32131d] p-5">
+            <p className="text-[9px] font-semibold tracking-[0.2em] text-[#b99da3]">
+              TOTAL PRODUCTS
+            </p>
+
+            <p className="mt-4 text-3xl font-light">
+              {products.length}
+            </p>
+
+            <p className="mt-2 text-[10px] text-[#8f6d76]">
+              Products in your collection
+            </p>
+          </div>
+
+          <div className="rounded-[22px] border border-[#70404b] bg-[#32131d] p-5">
+            <p className="text-[9px] font-semibold tracking-[0.2em] text-[#b99da3]">
+              AVAILABLE PRODUCTS
+            </p>
+
+            <p className="mt-4 text-3xl font-light text-green-200">
+              {products.filter(
+                (product) =>
+                  product.is_available && product.stock_quantity > 0
+              ).length}
+            </p>
+
+            <p className="mt-2 text-[10px] text-[#8f6d76]">
+              Currently available for purchase
+            </p>
+          </div>
+
+          <div className="rounded-[22px] border border-[#70404b] bg-[#32131d] p-5">
+            <p className="text-[9px] font-semibold tracking-[0.2em] text-[#b99da3]">
+              OUT OF STOCK
+            </p>
+
+            <p className="mt-4 text-3xl font-light text-[#e8b7bd]">
+              {products.filter(
+                (product) => product.stock_quantity <= 0
+              ).length}
+            </p>
+
+            <p className="mt-2 text-[10px] text-[#8f6d76]">
+              Products requiring stock updates
+            </p>
+          </div>
+        </section>
+
+        {/* Messages */}
         {message && (
-          <div className="mb-5 rounded border border-green-200 bg-green-50 p-3 text-sm text-green-700">
-            {message}
+          <div
+            role="status"
+            className="mt-7 rounded-2xl border border-green-400/30 bg-green-950/30 p-4 text-sm text-green-200"
+          >
+            ✓ {message}
           </div>
         )}
 
-        {/* Error message */}
         {error && (
-          <div className="mb-5 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          <div
+            role="alert"
+            className="mt-7 rounded-2xl border border-red-400/30 bg-red-950/30 p-4 text-sm text-red-200"
+          >
             {error}
           </div>
         )}
 
         {/* Product form */}
-        <section className="mb-10 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-          <h2 className="mb-6 text-xl font-medium">
-            {editingId ? "Edit Product" : "Add New Product"}
-          </h2>
+        <section className="mt-10 rounded-[28px] border border-[#70404b] bg-[#32131d]/90 p-6 shadow-2xl shadow-black/10 sm:p-9">
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="text-[9px] font-semibold tracking-[0.3em] text-[#d47788]">
+                PRODUCT DETAILS
+              </p>
 
-            <div className="grid gap-5 md:grid-cols-2">
+              <h2 className="mt-3 text-2xl font-light sm:text-3xl">
+                {editingId ? "Edit Product" : "Add New Product"}
+              </h2>
 
-              <div>
-                <label className="mb-2 block text-sm">
-                  Product Name *
-                </label>
+              <p className="mt-2 text-xs text-[#a98c93]">
+                Enter the product information below.
+              </p>
+            </div>
 
+            {editingId && (
+              <span className="rounded-full border border-[#d47788]/40 bg-[#a9475b]/20 px-4 py-2 text-[9px] tracking-widest text-[#f0bdc5]">
+                EDITING PRODUCT
+              </span>
+            )}
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-7">
+
+            {/* Main fields */}
+            <div className="grid gap-6 md:grid-cols-2">
+
+              <label className={labelClass}>
+                Product Name *
                 <input
                   className={inputClass}
                   name="name"
                   value={form.name}
                   onChange={handleChange}
+                  placeholder="Enter product name"
                   required
                 />
-              </div>
+              </label>
 
-              <div>
-                <label className="mb-2 block text-sm">
-                  Price (LKR) *
-                </label>
-
+              <label className={labelClass}>
+                Price (LKR) *
                 <input
                   className={inputClass}
                   type="number"
                   name="price"
                   value={form.price}
                   onChange={handleChange}
+                  placeholder="Enter product price"
                   min="0"
                   step="0.01"
                   required
                 />
-              </div>
+              </label>
 
-              <div>
-                <label className="mb-2 block text-sm">
-                  Material
-                </label>
-
+              <label className={labelClass}>
+                Material
                 <input
                   className={inputClass}
                   name="material"
@@ -409,13 +506,10 @@ export default function AdminProductsPage() {
                   onChange={handleChange}
                   placeholder="e.g. 925 Sterling Silver"
                 />
-              </div>
+              </label>
 
-              <div>
-                <label className="mb-2 block text-sm">
-                  Gemstone
-                </label>
-
+              <label className={labelClass}>
+                Gemstone
                 <input
                   className={inputClass}
                   name="gemstone"
@@ -423,29 +517,24 @@ export default function AdminProductsPage() {
                   onChange={handleChange}
                   placeholder="e.g. Blue Sapphire"
                 />
-              </div>
+              </label>
 
-              <div>
-                <label className="mb-2 block text-sm">
-                  Weight (carats/grams)
-                </label>
-
+              <label className={labelClass}>
+                Weight (carats / grams)
                 <input
                   className={inputClass}
                   type="number"
                   name="weight"
                   value={form.weight}
                   onChange={handleChange}
+                  placeholder="Enter weight"
                   min="0"
                   step="0.01"
                 />
-              </div>
+              </label>
 
-              <div>
-                <label className="mb-2 block text-sm">
-                  Stock Quantity *
-                </label>
-
+              <label className={labelClass}>
+                Stock Quantity *
                 <input
                   className={inputClass}
                   type="number"
@@ -456,13 +545,10 @@ export default function AdminProductsPage() {
                   step="1"
                   required
                 />
-              </div>
+              </label>
 
-              <div>
-                <label className="mb-2 block text-sm">
-                  Category ID (optional)
-                </label>
-
+              <label className={`${labelClass} md:col-span-2`}>
+                Category ID (optional)
                 <input
                   className={inputClass}
                   name="category_id"
@@ -470,48 +556,48 @@ export default function AdminProductsPage() {
                   onChange={handleChange}
                   placeholder="Paste an existing category UUID"
                 />
-              </div>
-
+              </label>
             </div>
 
             {/* Description */}
-            <div>
-              <label className="mb-2 block text-sm">
-                Description
-              </label>
-
+            <label className={labelClass}>
+              Product Description
               <textarea
-                className={inputClass}
+                className={`${inputClass} resize-y`}
                 name="description"
                 value={form.description}
                 onChange={handleChange}
-                rows={3}
+                rows={4}
+                placeholder="Write a description of your jewellery product..."
               />
-            </div>
+            </label>
 
             {/* Image upload */}
-            <div>
-              <label className="mb-2 block text-sm">
-                Upload Product Images
-              </label>
+            <div className="rounded-[22px] border border-dashed border-[#8b5360] bg-[#260b13]/50 p-5 sm:p-7">
+
+              <p className="text-[10px] font-semibold tracking-[0.2em] text-[#e8c2c8]">
+                PRODUCT PHOTOGRAPHY
+              </p>
+
+              <p className="mt-2 text-xs leading-6 text-[#a98c93]">
+                Upload clear images of your jewellery. You can select multiple images.
+              </p>
 
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/gif"
                 multiple
                 onChange={handleImageSelection}
-                className="w-full rounded border border-gray-300 bg-white p-3 text-sm"
+                className="mt-5 block w-full cursor-pointer rounded-2xl border border-[#70404b] bg-[#32131d] p-3 text-xs text-[#e8dadd] file:mr-4 file:rounded-full file:border-0 file:bg-[#a9475b] file:px-5 file:py-2.5 file:text-[10px] file:font-semibold file:tracking-wide file:text-white hover:file:bg-[#c16a7b]"
               />
 
-              <p className="mt-2 text-xs text-gray-500">
-                Select one or more images from your computer.
-                JPG, PNG, WEBP and GIF are supported.
-                Maximum 5 MB per image.
+              <p className="mt-3 text-[10px] text-[#8f6d76]">
+                Supported: JPG, PNG, WEBP and GIF · Maximum 5 MB per image.
               </p>
 
               {selectedImages.length > 0 && (
-                <div className="mt-3">
-                  <p className="mb-2 text-sm text-green-700">
+                <div className="mt-6">
+                  <p className="mb-3 text-xs text-green-200">
                     {selectedImages.length} image(s) selected.
                   </p>
 
@@ -519,15 +605,15 @@ export default function AdminProductsPage() {
                     {selectedImages.map((image, index) => (
                       <div
                         key={`${image.name}-${index}`}
-                        className="rounded border border-gray-200 p-2"
+                        className="w-24 overflow-hidden rounded-xl border border-[#70404b] bg-[#32131d] p-2"
                       >
                         <img
                           src={URL.createObjectURL(image)}
                           alt={image.name}
-                          className="h-20 w-20 rounded object-cover"
+                          className="h-20 w-full rounded-lg object-cover"
                         />
 
-                        <p className="mt-1 max-w-20 truncate text-xs text-gray-500">
+                        <p className="mt-2 truncate text-[9px] text-[#b99da3]">
                           {image.name}
                         </p>
                       </div>
@@ -537,15 +623,14 @@ export default function AdminProductsPage() {
               )}
 
               {editingId && form.image_urls && (
-                <p className="mt-3 text-xs text-gray-500">
-                  Existing product images will be retained.
-                  Newly selected images will be added.
+                <p className="mt-4 text-[10px] leading-5 text-[#d6a0a5]">
+                  Existing images will be retained. Newly selected images will be added to the product.
                 </p>
               )}
             </div>
 
             {/* Availability */}
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[#70404b] bg-[#260b13]/50 p-4">
               <input
                 type="checkbox"
                 name="is_available"
@@ -556,153 +641,217 @@ export default function AdminProductsPage() {
                     is_available: event.target.checked,
                   }))
                 }
+                className="h-4 w-4 accent-[#a9475b]"
               />
 
-              Product is available for purchase
+              <span>
+                <span className="block text-xs font-medium text-white">
+                  Product is available for purchase
+                </span>
+
+                <span className="mt-1 block text-[10px] text-[#a98c93]">
+                  Customers can see this product as available on the website.
+                </span>
+              </span>
             </label>
 
-            {/* Form buttons */}
-            <div className="flex flex-wrap gap-3">
+            {/* Form actions */}
+            <div className="flex flex-wrap gap-3 border-t border-[#70404b] pt-6">
 
               <button
                 type="submit"
                 disabled={saving}
-                className="bg-[#a88b5b] px-7 py-3 text-sm text-white hover:bg-[#927548] disabled:opacity-50"
+                className="rounded-full bg-[#a9475b] px-8 py-4 text-[10px] font-semibold tracking-[0.2em] text-white transition hover:-translate-y-0.5 hover:bg-[#c16a7b] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving
-                  ? "Saving..."
+                  ? "SAVING PRODUCT..."
                   : editingId
-                    ? "Update Product"
-                    : "Add Product"}
+                    ? "UPDATE PRODUCT ↗"
+                    : "ADD PRODUCT ↗"}
               </button>
 
               {editingId && (
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="border border-gray-300 px-7 py-3 text-sm hover:bg-gray-100"
+                  className="rounded-full border border-[#70404b] px-8 py-4 text-[10px] font-semibold tracking-[0.2em] text-[#d6a0a5] transition hover:border-[#d47788] hover:bg-[#3b1924]"
                 >
-                  Cancel Editing
+                  CANCEL EDITING
                 </button>
               )}
-
             </div>
           </form>
         </section>
 
         {/* All products */}
-        <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+        <section className="mt-12">
 
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-medium">
-              All Products
-            </h2>
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-[9px] font-semibold tracking-[0.3em] text-[#d47788]">
+                YOUR COLLECTION
+              </p>
 
-            <span className="text-sm text-gray-500">
-              {products.length} products
-            </span>
+              <h2 className="mt-3 text-3xl font-light">
+                All Products
+              </h2>
+
+              <p className="mt-2 text-xs text-[#a98c93]">
+                View and manage your existing jewellery products.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="rounded-full border border-[#70404b] bg-[#32131d] px-5 py-2.5 text-[10px] text-[#d6a0a5]">
+                {products.length} PRODUCTS
+              </span>
+
+              <button
+                type="button"
+                onClick={loadProducts}
+                disabled={loading}
+                className="rounded-full border border-[#70404b] px-5 py-2.5 text-[10px] text-[#d6a0a5] transition hover:border-[#d47788] disabled:opacity-50"
+              >
+                ↻ REFRESH
+              </button>
+            </div>
           </div>
 
           {loading ? (
-            <p className="py-8 text-center text-gray-500">
-              Loading products...
-            </p>
+            <div className="rounded-[24px] border border-[#70404b] bg-[#32131d] py-16 text-center">
+              <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#70404b] border-t-[#d47788]" />
+
+              <p className="mt-4 text-xs text-[#d6a0a5]">
+                Loading products...
+              </p>
+            </div>
           ) : products.length === 0 ? (
-            <p className="py-8 text-center text-gray-500">
-              No products found. Add your first product above.
-            </p>
+            <div className="rounded-[24px] border border-[#70404b] bg-[#32131d] px-6 py-16 text-center">
+              <p className="text-3xl text-[#d47788]">◇</p>
+
+              <p className="mt-4 text-sm text-white">
+                No products found.
+              </p>
+
+              <p className="mt-2 text-xs text-[#a98c93]">
+                Add your first jewellery product using the form above.
+              </p>
+            </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[750px] text-left text-sm">
+            <div className="overflow-hidden rounded-[24px] border border-[#70404b] bg-[#32131d]">
 
-                <thead>
-                  <tr className="border-b bg-gray-50 text-gray-600">
-                    <th className="p-3">Product</th>
-                    <th className="p-3">Price</th>
-                    <th className="p-3">Stock</th>
-                    <th className="p-3">Availability</th>
-                    <th className="p-3">Actions</th>
-                  </tr>
-                </thead>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[850px] text-left text-sm">
 
-                <tbody>
-                  {products.map((product) => (
-                    <tr
-                      key={product.id}
-                      className="border-b last:border-0"
-                    >
-                      <td className="p-3">
-                        <div className="flex items-center gap-3">
-
-                          {product.product_images?.[0]?.image_url && (
-                            <img
-                              src={product.product_images[0].image_url}
-                              alt={product.name}
-                              className="h-12 w-12 rounded object-cover"
-                            />
-                          )}
-
-                          <div>
-                            <p className="font-medium">
-                              {product.name}
-                            </p>
-
-                            <p className="text-xs text-gray-500">
-                              {product.material || "Jewellery"}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td className="p-3">
-                        LKR {Number(product.price).toLocaleString("en-LK")}
-                      </td>
-
-                      <td className="p-3">
-                        {product.stock_quantity}
-                      </td>
-
-                      <td className="p-3">
-                        <span
-                          className={
-                            product.is_available
-                              ? "text-green-700"
-                              : "text-red-600"
-                          }
-                        >
-                          {product.is_available
-                            ? "Available"
-                            : "Unavailable"}
-                        </span>
-                      </td>
-
-                      <td className="p-3">
-                        <div className="flex gap-3">
-
-                          <button
-                            onClick={() => startEditing(product)}
-                            className="text-[#a88b5b] hover:underline"
-                          >
-                            Edit
-                          </button>
-
-                          <button
-                            onClick={() => deleteProduct(product.id)}
-                            className="text-red-600 hover:underline"
-                          >
-                            Delete
-                          </button>
-
-                        </div>
-                      </td>
+                  <thead className="bg-[#3b1924] text-[9px] font-semibold tracking-[0.2em] text-[#d6a0a5]">
+                    <tr>
+                      <th className="px-5 py-5">PRODUCT</th>
+                      <th className="px-5 py-5">PRICE</th>
+                      <th className="px-5 py-5">STOCK</th>
+                      <th className="px-5 py-5">AVAILABILITY</th>
+                      <th className="px-5 py-5">ACTIONS</th>
                     </tr>
-                  ))}
-                </tbody>
+                  </thead>
 
-              </table>
+                  <tbody>
+                    {products.map((product) => (
+                      <tr
+                        key={product.id}
+                        className="border-t border-[#70404b]/70 transition hover:bg-[#3b1924]/60"
+                      >
+                        <td className="px-5 py-5">
+                          <div className="flex items-center gap-4">
+
+                            {product.product_images?.[0]?.image_url ? (
+                              <img
+                                src={product.product_images[0].image_url}
+                                alt={product.name}
+                                className="h-16 w-16 rounded-xl border border-[#70404b] object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-[#70404b] bg-[#260b13] text-xl text-[#d47788]">
+                                ◇
+                              </div>
+                            )}
+
+                            <div>
+                              <p className="font-medium text-white">
+                                {product.name}
+                              </p>
+
+                              <p className="mt-1 text-xs text-[#a98c93]">
+                                {product.material || "Jewellery"}
+                              </p>
+
+                              {product.gemstone && (
+                                <p className="mt-1 text-[10px] text-[#d6a0a5]">
+                                  {product.gemstone}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="whitespace-nowrap px-5 py-5 text-[#e8b7bd]">
+                          {formatPrice(product.price)}
+                        </td>
+
+                        <td className="px-5 py-5 text-[#e8dadd]">
+                          {product.stock_quantity}
+                        </td>
+
+                        <td className="px-5 py-5">
+                          <span
+                            className={`inline-flex rounded-full border px-4 py-2 text-[9px] font-semibold tracking-wide ${
+                              product.is_available &&
+                              product.stock_quantity > 0
+                                ? "border-green-400/30 bg-green-950/30 text-green-200"
+                                : "border-red-400/30 bg-red-950/30 text-red-200"
+                            }`}
+                          >
+                            {product.is_available &&
+                            product.stock_quantity > 0
+                              ? "AVAILABLE"
+                              : "UNAVAILABLE"}
+                          </span>
+                        </td>
+
+                        <td className="px-5 py-5">
+                          <div className="flex items-center gap-2">
+
+                            <button
+                              type="button"
+                              onClick={() => startEditing(product)}
+                              className="rounded-full border border-[#d47788]/50 px-4 py-2.5 text-[9px] font-semibold tracking-wide text-[#e8b7bd] transition hover:bg-[#a9475b] hover:text-white"
+                            >
+                              EDIT
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => deleteProduct(product.id)}
+                              className="rounded-full border border-red-400/30 px-4 py-2.5 text-[9px] font-semibold tracking-wide text-red-200 transition hover:bg-red-900/50"
+                            >
+                              DELETE
+                            </button>
+
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </section>
+
+        {/* Footer */}
+        <footer className="mt-16 border-t border-[#70404b] py-7 text-center">
+          <p className="text-[9px] tracking-[0.25em] text-[#8f6d76]">
+            LUUNHY JEWELLERY · INVENTORY MANAGEMENT
+          </p>
+        </footer>
 
       </div>
     </main>
