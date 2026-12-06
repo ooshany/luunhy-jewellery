@@ -52,13 +52,91 @@ export async function PATCH(
     const { id } = await context.params;
     const body = await request.json();
 
-    if (body.action !== "verify_payment") {
-      return NextResponse.json(
-        { error: "Invalid action." },
-        { status: 400 }
-      );
-    }
+    // Handle order status updates
+if (body.action === "update_status") {
+  const allowedStatuses = [
+    "Ready for Dispatch",
+    "Shipped",
+    "Delivered",
+  ];
 
+  if (!allowedStatuses.includes(body.order_status)) {
+    return NextResponse.json(
+      { error: "Invalid order status." },
+      { status: 400 }
+    );
+  }
+
+  const { data: currentOrder, error: currentError } =
+    await supabaseAdmin
+      .from("orders")
+      .select("id, payment_status, order_status")
+      .eq("id", id)
+      .single();
+
+  if (currentError || !currentOrder) {
+    return NextResponse.json(
+      { error: "Order not found." },
+      { status: 404 }
+    );
+  }
+
+  if (currentOrder.payment_status?.toLowerCase() !== "verified") {
+    return NextResponse.json(
+      { error: "Verify payment before updating order status." },
+      { status: 400 }
+    );
+  }
+
+  const statusOrder = [
+    "Processing",
+    "Ready for Dispatch",
+    "Shipped",
+    "Delivered",
+  ];
+
+  const currentIndex = statusOrder.indexOf(
+    currentOrder.order_status
+  );
+
+  const nextIndex = statusOrder.indexOf(body.order_status);
+
+  if (nextIndex !== currentIndex + 1) {
+    return NextResponse.json(
+      { error: "Please follow the correct order status sequence." },
+      { status: 400 }
+    );
+  }
+
+  const { data: updatedOrder, error: updateError } =
+    await supabaseAdmin
+      .from("orders")
+      .update({ order_status: body.order_status })
+      .eq("id", id)
+      .eq("order_status", currentOrder.order_status)
+      .select("id, order_number, payment_status, order_status")
+      .single();
+
+  if (updateError || !updatedOrder) {
+    return NextResponse.json(
+      { error: "Unable to update order status." },
+      { status: 500 }
+    );
+  }
+
+  return NextResponse.json({
+    message: "Order status updated successfully.",
+    order: updatedOrder,
+  });
+}
+
+// Handle payment verification
+if (body.action !== "verify_payment") {
+  return NextResponse.json(
+    { error: "Invalid action." },
+    { status: 400 }
+  );
+}
     // Retrieve the order
     const { data: order, error: fetchError } = await supabaseAdmin
       .from("orders")

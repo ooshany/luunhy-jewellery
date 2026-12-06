@@ -3,9 +3,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { createClient } from "../../../utils/supabase/client";
-
-export default function RegisterPage() {
+import { createClient } from "../../../utils/supabase/client";export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
