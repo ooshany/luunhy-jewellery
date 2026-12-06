@@ -184,7 +184,14 @@ export default function AdminPage() {
             </p>
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/admin/products"
+              className="bg-[#a88b5b] px-5 py-3 text-xs tracking-widest text-white transition hover:bg-[#927548]"
+            >
+              MANAGE PRODUCTS
+            </Link>
+
             <button
               onClick={loadOrders}
               disabled={loading}
